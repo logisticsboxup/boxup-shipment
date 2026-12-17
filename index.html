@@ -2177,11 +2177,8 @@ function logDraw(){
       const r = [{ rank: "Courier", name: "Standard", tat: "4–6 Business Days", ic: "📦" },
                  { rank: "Courier", name: "Express", tat: I.metro ? "24–48 Hours" : "2–4 Business Days", ic: "⚡" }];
       if (I.blr) r.push({ rank: "Local", name: "Porter", tat: "2–4 Hours", ic: "🛵" }, { rank: "Local", name: "In-House", tat: "Same Day", ic: "🚐" }, { rank: "Local", name: "Dedicated Vehicle", tat: "4–6 Hours", ic: "🚚" });
-      else {
-        if (I.south || I.mh) r.push({ rank: "Road", name: "In-House", tat: "1–2 Days", ic: "🚐" });
-        if (I.south) r.push({ rank: "Road", name: "Dedicated Vehicle", tat: "1–3 Days", ic: "🚚" });
-        if (I.metro) r.push({ rank: "Road", name: "Bus", tat: "Overnight / 1–2 Days", ic: "🚌" });
-      }
+      else if (I.south || I.mh) r.push({ rank: "Road", name: "Bus", tat: "Overnight / 1–2 Days", ic: "🚌" }, { rank: "Road", name: "Dedicated Vehicle", tat: "1–3 Days", ic: "🚚" });   // South India (Maharashtra + southern states): Std, Exp, Bus, Dedicated
+      else r.push({ rank: "Road", name: "Dedicated Vehicle", tat: "3–5 Days", ic: "🚚" });   // Central and North (above Maharashtra): Std, Exp, Dedicated
       return r;
     }
     const PINC = {};
@@ -2302,7 +2299,7 @@ function logDraw(){
         return;
       }
       const I = pinInfo(pin);
-      heading.textContent = (I.metro ? I.metro + " · Metro" : (state || "Pincode " + pin)) + (I.south ? " · South India" : I.mh ? " · Maharashtra" : "");
+      heading.textContent = (I.metro ? I.metro + " · Metro" : (state || "Pincode " + pin)) + (I.south || I.mh ? " · South India" : "");
       rows = svcFor(I);
       svcRows(rows);
     }
