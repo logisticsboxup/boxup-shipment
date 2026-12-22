@@ -87,6 +87,32 @@ table{width:100%;border-collapse:collapse}th{background:#f8f9fb;text-align:left;
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0F3B2C;color:#fff;padding:11px 16px;border-radius:10px;display:none;z-index:60;font-weight:600}
 .mk{position:fixed;top:8px;right:10px;background:#B38B32;color:#fff;font-weight:900;border-radius:999px;padding:3px 10px;font-size:11px;z-index:40}
 
+
+/* ---- Shipment section (requests from Sales) ---- */
+.side .it .sxn{margin-left:auto;background:#F1D58E;color:#0F3B2C;border-radius:8px;padding:0 7px;font-size:12px;font-weight:800}.side .it.on .sxn{background:#fff}
+.sxc{padding:18px 20px}.sxh{display:flex;align-items:center;gap:12px}.sxh h2{margin:0;font-size:24px;color:var(--navy)}.sxsync{margin-left:auto;font-size:13px;color:var(--mut);cursor:pointer}
+.sxsub{color:var(--mut);font-size:13px;margin:4px 0 12px}
+.sxtabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.sxtabs button{border:1px solid #d9cfb8;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;background:#fff;color:var(--navy);cursor:pointer}
+.sxtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.sxtabs i{font-style:normal;background:#efe4c6;color:#6b5a35;border-radius:6px;padding:0 7px;margin-left:6px;font-size:12px}.sxtabs button.on i{background:#F1D58E;color:var(--navy)}
+.sxtabs input{margin-left:auto;border:1px solid #d9cfb8;border-radius:10px;padding:8px 12px;font-size:13.5px;width:280px;font-family:inherit}
+.sxwrap{overflow:auto;max-height:calc(100vh - 290px);border-radius:12px;border:1px solid #eee}
+.sxt{width:100%;border-collapse:collapse}.sxt th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;font-size:12.5px;padding:10px;z-index:1}
+.sxt td{padding:11px 10px;border-bottom:1px solid #eee;font-size:13.5px;vertical-align:top}.sxt tbody tr{cursor:pointer}.sxt tbody tr:hover{background:#fbf7ea}
+.sxt .g{color:var(--mut);font-size:12.5px;display:block}.sxest{display:inline-block;margin-top:3px;background:#e3efe8;color:#1d5c3c;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.sxst{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap;display:inline-block}.sx-pl{background:#e3ebfd;color:#1f4fbf}.sx-pa{background:#fff0dc;color:#a35a00}.sx-up{background:#efe7ff;color:#5b34b0}.sx-pe{background:#fdecec;color:#b42318}.sx-dn{background:#e5f6ea;color:#0b7a3b}
+.sxgo{border:0;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;color:#fff;background:var(--navy)}.sxgo.sr{background:#7346f5}
+.sxempty{padding:26px;text-align:center;color:var(--mut)}
+.sxm{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:9000;display:flex;align-items:center;justify-content:center}.sxm[hidden]{display:none}
+.sxbox{background:#fff;border-radius:16px;padding:18px 22px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
+.sxbox.wide{width:min(900px,96vw)}.sxx{position:absolute;right:14px;top:12px;border:0;background:#f1efe8;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+.sxtag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;letter-spacing:.05em}.sxt1{background:#e3efe8;color:#1d5c3c}.sxt2{background:#efe7ff;color:#5b34b0}
+.sxbox h3{margin:8px 0 2px;font-size:22px;color:var(--navy)}.sxbox .g{color:var(--mut);font-size:13px}
+.sxsec{margin-top:14px;font-weight:800;color:var(--navy);font-size:14px;border-top:1px dashed #ddd;padding-top:10px}
+.sxkv{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;margin-top:8px;font-size:14px}.sxkv span{color:var(--mut)}.sxkv b{color:#111;font-weight:700}
+.sxsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}.sxsum div{background:#f7f3ea;border-radius:10px;padding:8px 12px}.sxsum small{color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.05em}.sxsum b{display:block;font-size:20px;color:var(--navy)}
+.sxnote{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px}
+.sxbig{display:block;width:100%;text-align:center;border-radius:12px;padding:13px;font-weight:800;font-size:16px;margin-top:14px;border:0;cursor:pointer;color:#fff;background:var(--navy);text-decoration:none;box-sizing:border-box}.sxbig.sr{background:#7346f5}
+.sxsm{display:flex;gap:8px;margin-top:8px}.sxsm a,.sxsm button{flex:1;text-align:center;border:1px solid #d9cfb8;border-radius:10px;padding:8px;font-size:13px;font-weight:700;color:var(--navy);background:#fff;cursor:pointer;text-decoration:none}
 /* ---- Create Shipment styles from the Order HUB mockup (scoped) ---- */
 #hubx{
       --brand-green: #1e3f2b;
@@ -1344,6 +1370,7 @@ body::before{content:"";position:fixed;inset:0;background:#1E6B4F;mix-blend-mode
 <div class="app">
   <nav class="side" id="side">
     <button class="it on" data-p="disp"><span class="ic">📅</span><span class="t">Dispatch</span></button>
+    <button class="it" data-p="ship"><span class="ic">🚚</span><span class="t">Shipment</span><span class="sxn" id="sxNav" hidden></span></button>
     <button class="it" data-p="create"><span class="ic">📦</span><span class="t">Create Shipment</span></button>
     <button class="it" data-p="rate"><span class="ic">💳</span><span class="t">Rates &amp; Service</span></button>
     <button class="hide" id="tgl2" title="Keep the menu open"><span class="ic">📌</span><span class="t">Keep open</span></button>
@@ -1755,6 +1782,13 @@ body::before{content:"";position:fixed;inset:0;background:#1E6B4F;mix-blend-mode
   </div></section>
 
   <!-- 3 RATE CARD -->
+  <section class="page" id="p-ship"><div class="card sxc">
+    <div class="sxh"><h2>🚚 Shipment Requests</h2><span class="sxsync" id="sxSync"></span></div>
+    <div class="sxsub">Shipment requests sent by Sales (same list as section 04 in the Label Generator). Click a row for all details.</div>
+    <div class="sxtabs" id="sxTabs"></div>
+    <div class="sxwrap"><table class="sxt"><thead><tr><th>JC / Estimate</th><th>Recipient</th><th>City · Pincode</th><th>Courier</th><th>Planned for</th><th>Sales person</th><th>Boxes</th><th>Status</th><th></th></tr></thead><tbody id="sxBody"></tbody></table></div>
+  </div></section>
+  <div class="sxm" id="sxModal" hidden><div class="sxbox" id="sxBox"></div></div>
   <section class="page" id="p-rate">
     <div class="rh"><h2>Rates &amp; Service</h2><span class="src" id="rateUpd">Standard rates</span></div>
     <div class="rgrid2">
@@ -1851,7 +1885,7 @@ async function loadAll(quiet){
     SALES = [...names].sort();
     salesLists();
     ORD = buildOrders(sales.ok ? sales : {}, SHIPS);
-    draw(); logDraw(); reqDraw(); csReqShow();
+    draw(); logDraw(); reqDraw(); csReqShow(); sxDraw();
     $('#syncNote').textContent = 'Synced ' + new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
   } catch (err) { toast('⚠️ ' + err.message); }
   $('#loadBar').classList.remove('on');
@@ -1874,7 +1908,81 @@ function salesLists(){
 }
 
 /* ---------- menu ---------- */
-const go = p => { if (p === 'req') return toast('🔒 Request is locked: it will be built later'); if (p === 'create') csReqShow(); $$('.side .it').forEach(b => b.classList.toggle('on', b.dataset.p === p)); $$('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p)); };
+
+/* ---------- Shipment section: requests from Sales · single → Label Generator, multiple → Shiprocket page ---------- */
+const SX = { tab:'pending', q:'' };
+const SX_LG = 'https://logisticsboxup.github.io/boxup-labels/', SX_SR = 'https://logisticsboxup.github.io/boxup-labels/logistics/shiprocket/';
+const sxDay = v => { const m = String(v || '').match(/^(\d{1,2})\s([A-Za-z]{3})\s(\d{4})/); const d = m ? new Date(m[1] + ' ' + m[2] + ' ' + m[3]) : null; return d && !isNaN(d) ? d : null; };
+const sxOpen = s => !/^(dispatched|delivered|cancel)/i.test(s.Status || '');
+function sxGroups(){
+  const T = new Date(); T.setHours(0,0,0,0);
+  const up = s => { const d = sxDay(s['Delivery Date']); return d && d > T && /planned/i.test(s.Status || 'Planned'); };
+  const L = SHIPS.filter(s => !WHO() || s['Sales Person'] === WHO());
+  return { L, F: { pending: s => sxOpen(s) && !up(s) && s.Status !== 'Partial', upcoming: s => sxOpen(s) && up(s), partial: s => s.Status === 'Partial', done: s => !sxOpen(s), all: () => true } };
+}
+function sxChip(s){ const tot = Math.max(1, +s.Qty || 1), d = +s.Dispatched || 0;
+  if (!sxOpen(s)) return `<span class="sxst sx-dn">${esc(s.Status)} ${d} / ${tot}</span>`;
+  if (s.Status === 'Partial') return `<span class="sxst sx-pa">Partial ${d} / ${tot}</span>`;
+  if (s.Status === 'Pending') return `<span class="sxst sx-pe">Pending ${d} / ${tot}</span>`;
+  const T = new Date(); T.setHours(0,0,0,0); const dd = sxDay(s['Delivery Date']);
+  return dd && dd > T ? `<span class="sxst sx-up">Upcoming · ${d} / ${tot}</span>` : `<span class="sxst sx-pl">Planned ${d} / ${tot}</span>`; }
+const sxMulti = s => s.Mode === 'multiple';
+function sxDraw(){
+  const { L, F } = sxGroups(), open = L.filter(sxOpen).length;
+  const nv = document.getElementById('sxNav'); nv.hidden = !open; nv.textContent = open;
+  if (!document.getElementById('p-ship').classList.contains('on')) return;
+  const keepQ = SX.q;
+  $('#sxTabs').innerHTML = [['pending','Pending'],['upcoming','Upcoming'],['partial','Partial'],['done','Done'],['all','All']].map(([k,t]) => `<button data-k="${k}" class="${SX.tab === k ? 'on' : ''}">${t}<i>${L.filter(F[k]).length}</i></button>`).join('')
+    + `<input id="sxQ" placeholder="🔍 Search JC, estimate, name, company, city" value="${esc(keepQ)}">`;
+  $$('#sxTabs [data-k]').forEach(b => b.onclick = () => { SX.tab = b.dataset.k; sxDraw(); });
+  const qi = $('#sxQ'); qi.oninput = () => { SX.q = qi.value; sxRows(); };
+  $('#sxSync').textContent = $('#syncNote').textContent ? '⟳ ' + $('#syncNote').textContent : ''; $('#sxSync').onclick = () => loadAll();
+  sxRows();
+}
+function sxRows(){
+  const { L, F } = sxGroups(), q = SX.q.trim().toLowerCase();
+  const rows = L.filter(F[SX.tab]).filter(s => !q || [s.JC, s.Estimate, s.Receiver, s.Company, s.City, s.Pincode, s['Sales Person'], s['Shipment ID']].join(' ').toLowerCase().includes(q)).reverse();
+  $('#sxBody').innerHTML = rows.length ? rows.map(s => { const m = sxMulti(s), id = esc(s['Shipment ID']);
+    return `<tr data-sx="${id}"><td><b>${esc(s.JC) || '—'}</b><br>${s.Estimate ? `<span class="sxest">${esc(s.Estimate)}</span>` : ''}</td>
+      <td><b>${m ? 'Multiple Point (' + esc(s.Qty || '?') + ')' : esc(s.Receiver) || '—'}</b><span class="g">${esc(s.Company)}</span></td>
+      <td>${m ? 'Pan-India' : esc(s.City) || '—'}<span class="g">${m ? 'address file' : esc(s.Pincode)}</span></td>
+      <td><b>${esc(s.Service) || '—'}</b><span class="g">${esc(s.Type || '')}</span></td>
+      <td>${esc(String(s['Delivery Date'] || '').split(',')[0]) || '—'}<span class="g">${esc(String(s['Delivery Date'] || '').split(',')[1] || '')}</span></td>
+      <td>${esc(s['Sales Person']) || '—'}</td><td>${esc(s.Qty || 1)}</td><td>${sxChip(s)}</td>
+      <td><button class="sxgo ${m ? 'sr' : ''}" data-sxgo="${id}">${m ? 'Shiprocket →' : 'Fill label →'}</button></td></tr>`; }).join('')
+    : `<tr><td colspan="9" class="sxempty">Nothing here. New shipments from Create Shipment show up here.</td></tr>`;
+  $$('#sxBody [data-sx]').forEach(tr => tr.onclick = e => { if (e.target.closest('[data-sxgo]')) return; sxView(tr.dataset.sx); });
+  $$('#sxBody [data-sxgo]').forEach(b => b.onclick = e => { e.stopPropagation(); sxGo(b.dataset.sxgo); });
+}
+function sxLink(s){
+  if (!sxMulti(s)) return SX_LG + '?fill=' + encodeURIComponent(s['Shipment ID']);
+  const u = new URLSearchParams({ shp: s['Shipment ID'], co: s.Company || '', est: s.Estimate || '', jc: s.JC || '', type: /product/i.test(s.Product || '') ? 'P' : 'H', n: s.Qty || '', file: /^http/.test(s['Address File'] || '') ? s['Address File'] : '' });
+  return SX_SR + '?' + u.toString();
+}
+function sxGo(id){ const s = SHIPS.find(x => x['Shipment ID'] === id); if (s) window.open(sxLink(s), '_blank', 'noopener'); }
+function sxView(id){
+  const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return; const m = sxMulti(s), kv = (k, v) => v ? `<span>${k}</span><b>${esc(v)}</b>` : '';
+  const head = `<button class="sxx" id="sxX">✕</button><span class="sxtag ${m ? 'sxt2' : 'sxt1'}">${m ? 'MULTIPLE ADDRESSES · ' + esc(s.Qty || '?') + ' RECIPIENTS' : 'SINGLE ADDRESS · 1 RECIPIENT'}</span>
+    <h3>${esc(s.JC || '—')} · ${esc(s.Estimate || s['Shipment ID'])}${m && s.Company ? ' · ' + esc(s.Company) : ''}</h3>
+    <div class="g">${esc(s['Shipment ID'])} · requested by ${esc(s['Created By'] || s['Sales Person'] || '—')} · ${esc(s['Created At'] || '')} · ${sxChip(s)}</div>`;
+  const ship = `<div class="sxsec">Shipment</div><div class="sxkv">${kv('Courier / service', s.Service)}${kv('Planned for', s['Delivery Date'])}${kv('Product', s.Product)}${kv('Quantity', s.Qty)}${kv('Dispatched so far', s.Dispatched)}${kv('Consignment', s.Consignment)}${kv('Sample', s.Sample)}${kv('Type', s.Type)}${kv('Sales person', s['Sales Person'])}${kv('Order IDs', s['Order IDs'])}</div>`;
+  const note = s.Note ? `<div class="sxnote">📝 Note: ${esc(s.Note)}</div>` : '';
+  let body;
+  if (!m) body = `<div class="sxsec">Ship to</div><div class="sxkv">${kv('Recipient', s.Receiver)}${kv('Company', s.Company)}${kv('Phone', s.Phone)}${kv('Alt contact', [s['Alt Name'], s['Alt Phone']].filter(Boolean).join(' · '))}${kv('Address', s.Address)}${kv('City · State', [s.City, s.State].filter(Boolean).join(', '))}${kv('Pincode', s.Pincode)}${kv('Map / link', s.Link)}</div>`
+    + ship + note + `<a class="sxbig" href="${esc(sxLink(s))}" target="_blank" rel="noopener">🏷 Open in Label Generator → (all filled)</a>`;
+  else body = `<div class="sxsum"><div><small>RECIPIENTS</small><b>${esc(s.Qty || '?')}</b></div><div><small>DISPATCHED</small><b>${esc(s.Dispatched || 0)}</b></div><div><small>PRODUCT</small><b style="font-size:15px">${esc(s.Product || '—')}</b></div><div><small>SERVICE</small><b style="font-size:15px">${esc(s.Service || '—')}</b></div></div>`
+    + `<div class="sxsec">Company &amp; sender</div><div class="sxkv">${kv('Company', s.Company)}${kv('Sender name', s['Sender Name'])}${kv('Sender phone', s['Sender Phone'])}</div>`
+    + ship + note
+    + `<div class="sxsec">Recipient list</div><div class="g" style="margin-top:6px">${/^http/.test(s['Address File'] || '') ? `All ${esc(s.Qty || '')} addresses are in the address file from Sales.` : '⚠ No address file attached. Ask the sales person for it.'}</div>`
+    + `<a class="sxbig sr" href="${esc(sxLink(s))}" target="_blank" rel="noopener">🚀 Open in Shiprocket page → book all ${esc(s.Qty || '')}</a>`
+    + (/^http/.test(s['Address File'] || '') ? `<div class="sxsm"><a href="${esc(s['Address File'])}" target="_blank" rel="noopener">📄 Open address file</a></div>` : '');
+  $('#sxBox').className = 'sxbox' + (m ? ' wide' : ''); $('#sxBox').innerHTML = head + body; $('#sxModal').hidden = false;
+  $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
+}
+document.getElementById('sxModal').addEventListener('click', e => { if (e.target.id === 'sxModal') e.target.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sxModal').hidden) $('#sxModal').hidden = true; });
+
+const go = p => { if (p === 'req') return toast('🔒 Request is locked: it will be built later'); if (p === 'create') csReqShow(); $$('.side .it').forEach(b => b.classList.toggle('on', b.dataset.p === p)); $$('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p)); if (p === 'ship') sxDraw(); };
 $$('.side .it').forEach(b => b.onclick = () => go(b.dataset.p));
 $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 const tg = () => { const on = $('#side').classList.toggle('pin'); $('.app').classList.toggle('nopin', !on); $('#tgl2 .t').textContent = on ? 'Auto hide' : 'Keep open'; };
@@ -2038,7 +2146,7 @@ function reqForJcs(){
   return REQ.find(r => ACTIVE(r) && nums.includes(r.jc.replace(/\D/g, '')));
 }
 $('#whoSel').addEventListener('focus', e => e.target._prev = e.target.value);
-$('#whoSel').onchange = async () => { if (WHO() === '__add') { const n = await addSales($('#whoSel'), $('#whoSel')._prev); if (!n) return; $('#whoSel').value = n; } const w = WHO(); $('.who-pick').classList.toggle('on', !!w); if (typeof spSync === 'function') spSync(); draw(); logDraw(); reqDraw(); };
+$('#whoSel').onchange = async () => { if (WHO() === '__add') { const n = await addSales($('#whoSel'), $('#whoSel')._prev); if (!n) return; $('#whoSel').value = n; } const w = WHO(); $('.who-pick').classList.toggle('on', !!w); if (typeof spSync === 'function') spSync(); draw(); logDraw(); reqDraw(); sxDraw(); };
 
 /* ---------- movement log ---------- */
 const Y = new Date(TODAY); Y.setDate(Y.getDate() - 1);
