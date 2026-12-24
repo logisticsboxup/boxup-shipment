@@ -100,6 +100,9 @@ table{width:100%;border-collapse:collapse}th{background:#f8f9fb;text-align:left;
 .sxt td{padding:11px 10px;border-bottom:1px solid #eee;font-size:13.5px;vertical-align:top}.sxt tbody tr{cursor:pointer}.sxt tbody tr:hover{background:#fbf7ea}
 .sxt .g{color:var(--mut);font-size:12.5px;display:block}.sxest{display:inline-block;margin-top:3px;background:#e3efe8;color:#1d5c3c;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
 .sxst{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap;display:inline-block}.sx-pl{background:#e3ebfd;color:#1f4fbf}.sx-pa{background:#fff0dc;color:#a35a00}.sx-up{background:#efe7ff;color:#5b34b0}.sx-pe{background:#fdecec;color:#b42318}.sx-dn{background:#e5f6ea;color:#0b7a3b}
+.sxck{border:1.5px solid var(--navy);border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer;color:var(--navy);background:#fff;margin-left:6px}.sxck:disabled{opacity:.5}
+.sxct{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.sxct th{background:#f6f2e8;text-align:left;padding:7px;font-size:12px;color:#555}.sxct td{padding:7px;border-bottom:1px solid #eee;vertical-align:top}.sxct tr.cx td{color:#aaa;text-decoration:line-through}
+.sxcf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.sxcf b{color:#15803d}
 .sxgo{border:0;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;color:#fff;background:var(--navy)}.sxgo.sr{background:#7346f5}
 .sxempty{padding:26px;text-align:center;color:var(--mut)}
 .sxm{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:9000;display:flex;align-items:center;justify-content:center}.sxm[hidden]{display:none}
@@ -1953,10 +1956,39 @@ function sxRows(){
       <td><b>${esc(s.Service) || '—'}</b><span class="g">${esc(s.Type || '')}</span></td>
       <td>${esc(String(s['Delivery Date'] || '').split(',')[0]) || '—'}<span class="g">${esc(String(s['Delivery Date'] || '').split(',')[1] || '')}</span></td>
       <td>${esc(s['Sales Person']) || '—'}</td><td>${esc(s.Qty || 1)}</td><td>${sxChip(s)}</td>
-      <td><button class="sxgo ${m ? 'sr' : ''}" data-sxgo="${id}">${m ? 'Shiprocket →' : 'Fill label →'}</button></td></tr>`; }).join('')
+      <td style="white-space:nowrap">${sxOpen(s) ? `<button class="sxgo ${m ? 'sr' : ''}" data-sxgo="${id}">${m ? 'Shiprocket →' : 'Fill label →'}</button>` : ''}<button class="sxck" data-sxck="${id}">⟳ Check status</button></td></tr>`; }).join('')
     : `<tr><td colspan="9" class="sxempty">Nothing here. New shipments from Create Shipment show up here.</td></tr>`;
   $$('#sxBody [data-sx]').forEach(tr => tr.onclick = e => { if (e.target.closest('[data-sxgo]')) return; sxView(tr.dataset.sx); });
   $$('#sxBody [data-sxgo]').forEach(b => b.onclick = e => { e.stopPropagation(); sxGo(b.dataset.sxgo); });
+  $$('#sxBody [data-sxck]').forEach(b => b.onclick = e => { e.stopPropagation(); sxCheck(b.dataset.sxck, b); });
+}
+/* ⟳ Check status: finds the request's orders by the last 4 digits of each Estimate no. (Label Log) */
+async function sxCheck(id, btn){
+  const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return;
+  const t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = '⟳ Checking…'; }
+  let c; try { c = await post({ op: 'check', id }); } catch (e) { c = { ok: false, error: 'Could not reach the server' }; }
+  if (btn) { btn.disabled = false; btn.textContent = t; }
+  if (!c.ok) return toast('⚠ ' + (c.error || 'Check failed'));
+  const live = c.orders.filter(o => !o.cx), n = Math.min(c.total, c.booked);
+  const next = n >= c.total ? 'Done ' + n + ' / ' + c.total : n > 0 ? 'Partial ' + n + ' / ' + c.total : '';
+  const pill = o => o.cx ? '<span class="sxst sx-pe">Cancelled</span>' : o.delivered ? '<span class="sxst sx-dn">Delivered</span>' : o.gate ? '<span class="sxst sx-dn">Gate scanned</span>' : o.booked ? '<span class="sxst sx-dn">Booked</span>' : '<span class="sxst sx-pl">Not booked</span>';
+  const rows = c.orders.length ? c.orders.map(o => `<tr class="${o.cx ? 'cx' : ''}"><td><b>${esc(o.id)}</b></td><td>${esc(o.name)}<br><span class="g">${esc(o.city)}</span></td><td>${esc(o.courier || '—')}<br><span class="g">${esc(o.awb || '')}</span></td><td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td></tr>`).join('')
+    : `<tr><td colspan="4" class="g">No orders found starting ${esc(c.keys.map(k => k + '-').join(' / '))} in the Label Log yet.</td></tr>`;
+  $('#sxBox').className = 'sxbox wide';
+  $('#sxBox').innerHTML = `<button class="sxx" id="sxX">✕</button><h3>⟳ Status · ${esc(id)} · ${esc(s.JC || '')} · ${esc(s.Estimate || '')}</h3>
+    <div class="g">Orders starting ${esc(c.keys.map(k => k + '-').join(' / '))} (last 4 digits of the Estimate no.) · Label Log · just now</div>
+    <table class="sxct"><tr><th>Order ID</th><th>Name</th><th>Courier · AWB</th><th>Status</th></tr>${rows}</table>
+    <div class="sxcf"><b>${c.booked} of ${c.total} booked · ${c.gate} gate-scanned · ${c.delivered} delivered</b>
+    ${next && sxOpen(s) && n !== (+s.Dispatched || 0) ? `<button class="sxgo" id="sxApply">Update progress → ${next}</button>` : `<span class="g">Progress is up to date (${esc(s.Status)} ${esc(s.Dispatched || 0)} / ${c.total})</span>`}</div>`;
+  $('#sxModal').hidden = false; $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
+  const ap = $('#sxApply'); if (ap) ap.onclick = async () => {
+    ap.disabled = true; ap.textContent = 'Updating…';
+    let r; try { r = await post({ op: 'checkApply', id, by: (typeof authName === 'function' ? authName() : '') }); } catch (e) { r = { ok: false, error: 'Could not reach the server' }; }
+    if (!r.ok) { ap.disabled = false; ap.textContent = 'Update progress → ' + next; return toast('⚠ ' + (r.error || 'Update failed')); }
+    Object.assign(s, { Status: r.status, Dispatched: String(r.dispatched) });
+    toast('✓ ' + id + ' → ' + (r.status === 'Dispatched' ? 'Done' : r.status) + ' ' + r.dispatched + ' / ' + r.total);
+    $('#sxModal').hidden = true; sxDraw();
+  };
 }
 function sxLink(s){
   if (!sxMulti(s)) return SX_LG + '?fill=' + encodeURIComponent(s['Shipment ID']);
