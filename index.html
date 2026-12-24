@@ -100,6 +100,9 @@ table{width:100%;border-collapse:collapse}th{background:#f8f9fb;text-align:left;
 .sxt td{padding:11px 10px;border-bottom:1px solid #eee;font-size:13.5px;vertical-align:top}.sxt tbody tr{cursor:pointer}.sxt tbody tr:hover{background:#fbf7ea}
 .sxt .g{color:var(--mut);font-size:12.5px;display:block}.sxest{display:inline-block;margin-top:3px;background:#e3efe8;color:#1d5c3c;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
 .sxst{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap;display:inline-block}.sx-pl{background:#e3ebfd;color:#1f4fbf}.sx-pa{background:#fff0dc;color:#a35a00}.sx-up{background:#efe7ff;color:#5b34b0}.sx-pe{background:#fdecec;color:#b42318}.sx-dn{background:#e5f6ea;color:#0b7a3b}
+.sxcg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}.sxc{border-radius:12px;padding:8px 10px;font-size:11.5px}.sxc b{display:block;font-size:16px;margin:2px 0}.sxc.ok{background:#ecfdf3;color:#166534}.sxc.w{background:#fff7e6;color:#9a5b00}.sxc.bad{background:#fdecec;color:#b42318}
+.sxok{color:#15803d;font-weight:800}.sxcf b.sxw{color:#b45309}.sxw{color:#b45309;font-weight:800}.sxbox.wide.xl{width:min(1180px,96vw)}
+@media(max-width:900px){.sxcg{grid-template-columns:repeat(2,1fr)}}
 .sxck{border:1.5px solid var(--navy);border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer;color:var(--navy);background:#fff;margin-left:6px}.sxck:disabled{opacity:.5}
 .sxct{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.sxct th{background:#f6f2e8;text-align:left;padding:7px;font-size:12px;color:#555}.sxct td{padding:7px;border-bottom:1px solid #eee;vertical-align:top}.sxct tr.cx td{color:#aaa;text-decoration:line-through}
 .sxcf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.sxcf b{color:#15803d}
@@ -1962,28 +1965,49 @@ function sxRows(){
   $$('#sxBody [data-sxgo]').forEach(b => b.onclick = e => { e.stopPropagation(); sxGo(b.dataset.sxgo); });
   $$('#sxBody [data-sxck]').forEach(b => b.onclick = e => { e.stopPropagation(); sxCheck(b.dataset.sxck, b); });
 }
-/* ⟳ Check status: finds the request's orders by the last 4 digits of each Estimate no. (Label Log) */
+/* ⟳ Check status: every order of the request (last 4 digits of each Estimate no.) with qty, labels and a full check */
 async function sxCheck(id, btn){
   const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return;
   const t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = '⟳ Checking…'; }
   let c; try { c = await post({ op: 'check', id }); } catch (e) { c = { ok: false, error: 'Could not reach the server' }; }
   if (btn) { btn.disabled = false; btn.textContent = t; }
   if (!c.ok) return toast('⚠ ' + (c.error || 'Check failed'));
-  const live = c.orders.filter(o => !o.cx), n = Math.min(c.total, c.booked);
+  const n = Math.min(c.total, c.booked), keys = c.keys.map(k => k + '-').join(' / ');
   const next = n >= c.total ? 'Done ' + n + ' / ' + c.total : n > 0 ? 'Partial ' + n + ' / ' + c.total : '';
+  const box = (cls, k, v, sub) => `<div class="sxc ${cls}">${k}<b>${v}</b>${sub}</div>`;
+  const ok = (cond, bad) => cond ? 'ok' : bad;
+  const tops = box(ok(c.booked >= c.total, c.booked ? 'w' : 'bad'), 'Qty', `${c.booked} / ${c.total} ${c.booked >= c.total ? '✓' : ''}`, `booked on ${c.nOrders} order${c.nOrders === 1 ? '' : 's'}`)
+    + box(ok(c.printed >= c.boxes, 'w'), 'Labels', `${c.printed} / ${c.boxes} ${c.printed >= c.boxes ? '✓' : ''}`, 'BoxUp labels vs boxes')
+    + box(ok(!c.coBad, 'w'), 'Company', c.coBad ? `⚠ ${c.coBad} differ` : '✓', esc(c.company || '—'))
+    + box(ok(!c.ejBad, 'w'), 'Estimate · JC', c.ejBad ? `⚠ ${c.ejBad} to fix` : '✓', esc(s.Estimate || '') + ' · ' + esc(s.JC || ''))
+    + box(ok(!c.cuBad, 'w'), 'Courier', c.cuBad ? `⚠ ${c.cuBad} differ` : '✓', 'asked ' + esc(c.service || '—'))
+    + box(c.gate >= c.total ? 'ok' : c.gate ? 'w' : 'bad', 'Gate scan', `${c.gate} / ${c.total}`, c.delivered ? c.delivered + ' delivered' : (c.gate ? 'left BoxUp' : 'none left BoxUp'));
+  const iss = o => o.issues || [];
+  const has = (o, re) => iss(o).filter(x => re.test(x));
+  const cell = (o, re, okTxt) => { const h = has(o, re); return o.cx ? '' : h.length ? `<span class="sxw">⚠ ${esc(h.join(', '))}</span>` : `<span class="sxok">${okTxt || '✓'}</span>`; };
   const pill = o => o.cx ? '<span class="sxst sx-pe">Cancelled</span>' : o.delivered ? '<span class="sxst sx-dn">Delivered</span>' : o.gate ? '<span class="sxst sx-dn">Gate scanned</span>' : o.booked ? '<span class="sxst sx-dn">Booked</span>' : '<span class="sxst sx-pl">Not booked</span>';
-  const rows = c.orders.length ? c.orders.map(o => `<tr class="${o.cx ? 'cx' : ''}"><td><b>${esc(o.id)}</b></td><td>${esc(o.name)}<br><span class="g">${esc(o.city)}</span></td><td>${esc(o.courier || '—')}<br><span class="g">${esc(o.awb || '')}</span></td><td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td></tr>`).join('')
-    : `<tr><td colspan="4" class="g">No orders found starting ${esc(c.keys.map(k => k + '-').join(' / '))} in the Label Log yet.</td></tr>`;
-  $('#sxBox').className = 'sxbox wide';
-  $('#sxBox').innerHTML = `<button class="sxx" id="sxX">✕</button><h3>⟳ Status · ${esc(id)} · ${esc(s.JC || '')} · ${esc(s.Estimate || '')}</h3>
-    <div class="g">Orders starting ${esc(c.keys.map(k => k + '-').join(' / '))} (last 4 digits of the Estimate no.) · Label Log · just now</div>
-    <table class="sxct"><tr><th>Order ID</th><th>Name</th><th>Courier · AWB</th><th>Status</th></tr>${rows}</table>
-    <div class="sxcf"><b>${c.booked} of ${c.total} booked · ${c.gate} gate-scanned · ${c.delivered} delivered</b>
+  const rows = c.orders.length ? c.orders.map(o => `<tr class="${o.cx ? 'cx' : ''}"><td><b>${esc(o.id)}</b>${has(o, /Duplicate/).length ? '<br><span class="sxw">⚠ duplicate</span>' : ''}</td>
+      <td>${esc(o.name)}<br><span class="g">${esc(o.city)}</span></td>
+      <td>${o.cx ? '' : o.printed ? `<span class="sxok">${o.boxes}/${o.boxes} ✓</span>` : `<span class="sxw">${o.labelSrc === 'Shiprocket' ? 'Shiprocket label' : '⚠ not printed'}</span>`}</td>
+      <td>${cell(o, /^Company/)}</td><td>${cell(o, /^(Estimate|JC)/, '✓ ✓')}</td>
+      <td>${esc(o.courier || '—')}<br><span class="g">${esc(o.awb || '')}</span>${has(o, /≠|No AWB/).length ? `<br><span class="sxw">⚠ ${esc(has(o, /≠|No AWB/).join(', '))}</span>` : ''}</td>
+      <td>${o.cx ? '' : o.pinOk === false ? `<span class="sxw">⚠ ${esc(o.pin)} vs file ${esc(o.filePin)}</span>` : o.pinOk ? `<span class="sxok">${esc(o.pin)} ✓</span>` : has(o, /Name not/).length ? '<span class="sxw">⚠ name not in file</span>' : `<span class="g">${esc(o.pin)}</span>`}</td>
+      <td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td><td style="text-align:center;font-size:15px"><b>${esc(o.qty)}</b></td></tr>`).join('')
+    : `<tr><td colspan="9" class="g">No orders found starting ${esc(keys)} in the Label Log yet.</td></tr>`;
+  const live = c.orders.filter(o => !o.cx), tally = {};
+  live.forEach(o => iss(o).forEach(x => { const k = /^Label/.test(x) ? (/Shiprocket/.test(x) ? 'Shiprocket label only' : 'label not printed') : /^Company/.test(x) ? 'company' : /^Estimate/.test(x) ? 'estimate' : /^JC/.test(x) ? 'JC' : /Pincode|Name not/.test(x) ? 'pincode / name' : /≠/.test(x) ? 'courier differs' : /No AWB/.test(x) ? 'no AWB' : /Duplicate/.test(x) ? 'duplicate ID' : x; tally[k] = (tally[k] || 0) + 1; }));
+  const tl = Object.keys(tally).map(k => tally[k] + ' ' + k).join(', ');
+  $('#sxBox').className = 'sxbox wide xl';
+  $('#sxBox').innerHTML = `<button class="sxx" id="sxX">✕</button><h3>⟳ Status &amp; check · ${esc(id)} · ${esc(s.JC || '')} · ${esc(s.Estimate || '')}</h3>
+    <div class="g">Every order starting ${esc(keys)} (last 4 digits of the Estimate no.) · Label Log · ${esc(c.fileNote || '')} · just now</div>
+    <div class="sxcg">${tops}</div>
+    <div style="overflow-x:auto"><table class="sxct"><tr><th>Order ID</th><th>Name</th><th>Labels</th><th>Company</th><th>Est · JC</th><th>Courier · AWB</th><th>Pincode</th><th>Status</th><th style="text-align:center">Qty</th></tr>${rows}</table></div>
+    <div class="sxcf"><span><b>${c.booked} of ${c.total} qty booked</b>${c.issues ? ` · <b class="sxw">${c.issues} thing${c.issues === 1 ? '' : 's'} to check</b>: ${esc(tl)}` : ' · <b>all details match ✓</b>'}</span>
     ${next && sxOpen(s) && n !== (+s.Dispatched || 0) ? `<button class="sxgo" id="sxApply">Update progress → ${next}</button>` : `<span class="g">Progress is up to date (${esc(s.Status)} ${esc(s.Dispatched || 0)} / ${c.total})</span>`}</div>`;
   $('#sxModal').hidden = false; $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
   const ap = $('#sxApply'); if (ap) ap.onclick = async () => {
     ap.disabled = true; ap.textContent = 'Updating…';
-    let r; try { r = await post({ op: 'checkApply', id, by: (typeof authName === 'function' ? authName() : '') }); } catch (e) { r = { ok: false, error: 'Could not reach the server' }; }
+    let r; try { r = await post({ op: 'checkApply', id }); } catch (e) { r = { ok: false, error: 'Could not reach the server' }; }
     if (!r.ok) { ap.disabled = false; ap.textContent = 'Update progress → ' + next; return toast('⚠ ' + (r.error || 'Update failed')); }
     Object.assign(s, { Status: r.status, Dispatched: String(r.dispatched) });
     toast('✓ ' + id + ' → ' + (r.status === 'Dispatched' ? 'Done' : r.status) + ' ' + r.dispatched + ' / ' + r.total);
