@@ -2880,6 +2880,7 @@ function pdEnsure(l){ if (!l.boxRows || !l.boxRows.length) l.boxRows = PD.mode =
 const pdIdN = l => pdSR(l.courier) ? pdBxN(l) : 1;
 /* already done = orders found for this request (same estimate, or linked) that are not lines of this plan */
 function pdDone(){ if (!PD.find) return Math.min(+PD.s.Dispatched || 0, (+PD.s.Qty || 1) - 1); const own = new Set([].concat(...PD.lines.map(l => l.ids || [])).map(x => x.toUpperCase()));
+  if (PD.lines.some(l => pdSR(l.courier))) pdSrBooked().forEach(r => own.add(r.id.toUpperCase()));
   return pdDoneRows().filter(r => !own.has(r.id.toUpperCase())).reduce((a, r) => a + (+r.qty || 0), 0); }
 function pdDoneRows(){ const L = {}; (PD.linked || []).forEach(x => { L[String(x.id).toUpperCase()] = x; });
   const rows = (PD.find || []).filter(r => r.mine || L[r.id.toUpperCase()]).map(r => Object.assign({}, r, L[r.id.toUpperCase()] ? { qty: +L[r.id.toUpperCase()].qty || r.qty, linked: true } : {}));
@@ -2940,6 +2941,12 @@ async function pdLoadFile(){
 function pdCourierSel(cur, attr){ return `<select class="pdc ${pdCls(cur)}" ${attr}>${PD_COURIERS.map(c => `<option${c === cur ? ' selected' : ''}>${c}</option>`).join('')}</select>`; }
 function pdBoxSel(cur, attr){ return `<select ${attr} class="pdbs">${PD_BX.map(b => `<option${b[0] === cur ? ' selected' : ''}>${b[0]}</option>`).join('')}<option${cur === 'Custom' ? ' selected' : ''}>Custom</option></select>`; }
 const lock0 = l => !!(l.logged || (l.awbs && Object.keys(l.awbs).length));
+/* orders of this request booked on Shiprocket (from the Label Log: same estimate / linked, with an AWB, not Porter / local, not a line logged by this plan) */
+function pdSrBooked(){ const local = new Set([].concat(...PD.lines.filter(l => !pdSR(l.courier)).map(l => l.ids || [])).map(x => x.toUpperCase())), seen = {}, out = [];
+  (PD.find || []).forEach(r => { const k = r.id.toUpperCase(); if (seen[k] || local.has(k) || !r.awb || /porter|in-?house|store|hand/i.test(r.courier || '')) return; if (!(r.mine || (PD.linked || []).some(x => String(x.id).toUpperCase() === k))) return; seen[k] = 1; out.push(r); });
+  const inLog = new Set((PD.find || []).map(r => r.id.toUpperCase()));
+  PD.lines.forEach(l => Object.entries(l.awbs || {}).forEach(([id, a]) => { const k = id.toUpperCase(); if (!seen[k] && !inLog.has(k)) { seen[k] = 1; out.push({ id, awb: a.awb, courier: a.courier, name: l.name, addr: l.addr, pin: l.pin, city: l.city, state: l.state, phone: l.phone, qty: 1, boxes: 1 }); } }));
+  return out.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true })); }
 function pdLinkHTML(){
   const done = pdDoneRows(), own = new Set([].concat(...PD.lines.map(l => l.ids || [])).map(x => x.toUpperCase())), dq = pdDone();
   const q = PD.fq.trim().toLowerCase(), hits = (PD.find || []).filter(r => !own.has(r.id.toUpperCase()) && (!q || [r.id, r.name, r.awb, r.city, r.courier].join(' ').toLowerCase().includes(q)));
@@ -2995,12 +3002,12 @@ function pdDraw(){
     left = `${tabs}${PD.fileErr ? `<div class="pdmsg ${/loading/i.test(PD.fileErr) ? 'inf' : 'bad'}">${esc(PD.fileErr)}</div>` : ''}
       <div class="pdbar"><b>Set for</b><button data-pdbulk="sel">☑ ${PD.sel.size} selected → <select id="pdSelC">${PD_COURIERS.map(c => `<option>${c}</option>`).join('')}</select></button><button data-pdbulk="blr">All Bengaluru → Porter</button><button data-pdbulk="out">All outstation → Shiprocket</button>
         <button data-pdbulk="box">Box for all → <select id="pdSelB">${PD_BX.map(b => `<option>${b[0]}</option>`).join('')}</select></button><input id="pdQ" placeholder="🔍 Search name, city, pincode" value="${esc(PD.q)}"></div>
-      <div class="pdtw"><table class="pdt pdfix"><colgroup><col style="width:30px"><col style="width:28px"><col style="width:19%"><col><col style="width:66px"><col style="width:92px"><col style="width:118px"><col style="width:100px"><col style="width:48px"></colgroup><thead><tr><th class="c"><input type="checkbox" id="pdAll"></th><th>#</th><th>Name · Order ID</th><th>Address</th><th>Pincode</th><th>Zone</th><th>Courier</th><th>Box</th><th class="c">Qty</th></tr></thead><tbody>
+      <div class="pdtw"><table class="pdt pdfix"><colgroup><col style="width:30px"><col style="width:28px"><col style="width:19%"><col><col style="width:66px"><col style="width:92px"><col style="width:118px"><col style="width:100px"><col style="width:60px"></colgroup><thead><tr><th class="c"><input type="checkbox" id="pdAll"></th><th>#</th><th>Name · Order ID</th><th>Address</th><th>Pincode</th><th>Zone</th><th>Courier</th><th>Box</th><th class="c">Qty</th></tr></thead><tbody>
       ${rows.map(([l, i]) => { const ids = l.ids && l.ids.length ? l.ids : (l.pv || []); return `<tr><td class="c"><input type="checkbox" data-pdsel="${i}" ${PD.sel.has(i) ? 'checked' : ''} ${lock(l) ? 'disabled' : ''}></td><td>${i + 1}</td>
         <td><input class="nm ${l.name ? '' : 'no'}" data-pdnm="${i}" value="${esc(l.name)}" placeholder="No name" ${lock(l) ? 'disabled' : ''}>${l.editId && !(l.ids && l.ids.length) ? `<span class="oid"><input class="pdidin" style="width:140px;font-size:12px" data-pdid="${i}" value="${esc(ids[0] || '')}"> <a href="#" data-pdidok="${i}">✓</a> <a href="#" data-pdidauto="${i}">↺</a></span>` : `<span class="oid">${l.ownIds ? '✎' : '🔒'} ${esc(ids[0] || '…')}${ids.length > 1 ? ' … ' + esc(ids[ids.length - 1].split('-').pop()) : ''}${l.ids && l.ids.length ? '' : (l.ownIds ? ' (typed)' : ' (auto)') + ` <a href="#" data-pdidedit="${i}" style="color:#17321f">✎</a>`}</span>`}</td>
         <td>${esc(l.addr)}<span class="oid">${esc([l.city, l.state].filter(Boolean).join(', '))}${l.phone ? ' · 📞 ' + esc(l.phone) : ' · ⚠ no phone'}</span></td><td class="nw">${esc(l.pin) || '<span class="bad">—</span>'}</td>
         <td class="nw"><span class="pdz ${pdBlr(l.pin) ? 'blr' : ''}">${pdBlr(l.pin) ? 'Bengaluru' : 'Outstation'}</span></td><td>${lock(l) ? `<b>${esc(l.courier)}</b>` : pdCourierSel(l.courier, `data-pdc="${i}"`)}</td>
-        <td>${lock(l) ? esc(l.boxRows.map(r => r.n + ' × ' + r.t).join(', ')) : pdBoxSel(l.boxRows[0].t, `data-bxt="${i}|0"`) + (l.boxRows[0].n > 1 || l.boxRows.length > 1 ? ' <span class="oid">' + pdBxN(l) + ' boxes</span>' : '')}</td><td class="c">${esc(l.qty)}</td></tr>`; }).join('') || `<tr><td colspan="9" style="padding:16px;text-align:center;color:#888">${PD.fileErr ? 'No addresses loaded.' : 'Loading…'}</td></tr>`}</tbody></table></div>
+        <td>${lock(l) ? esc(l.boxRows.map(r => r.n + ' × ' + r.t).join(', ')) : pdBoxSel(l.boxRows[0].t, `data-bxt="${i}|0"`) + (l.boxRows[0].n > 1 || l.boxRows.length > 1 ? ' <span class="oid">' + pdBxN(l) + ' boxes</span>' : '')}</td><td class="c">${lock(l) ? esc(l.qty) : `<input type="number" min="1" class="pdfq" style="width:44px" data-pdlq="${i}" value="${esc(l.qty)}">`}</td></tr>`; }).join('') || `<tr><td colspan="9" style="padding:16px;text-align:center;color:#888">${PD.fileErr ? 'No addresses loaded.' : 'Loading…'}</td></tr>`}</tbody></table></div>
       <div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">Bengaluru pincodes (560xxx) start as Porter, others as Shiprocket. Click a name to type it. Order IDs are made automatically.</div>`;
   } else {
     left = `${tabs}<h4 class="pdh4">① Lines${dq ? ` · planning the ${req} left` : ''}</h4>${PD.lines.map(pdLineHTML).join('')}<button class="pdadd" id="pdAdd">＋ Add line (another point / courier)</button>`;
@@ -3016,7 +3023,7 @@ function pdDraw(){
     <button class="pdgo" id="pdSave" ${PD.busy ? 'disabled' : ''}>💾 ${saved ? 'Save changes' : 'Save plan → give Order IDs'}</button>
     <div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">Order IDs are made automatically (${esc(PD.pre || '…')}01, 02 …). Saving puts Porter / local / direct lines in the Label Log (Ready for Dispatch). Shiprocket lines go in when booked.</div></div>`;
   const act = saved ? pdActHTML() : `<div class="pdact"><h4 class="pdh4">② Book + print labels</h4><div class="g2" style="color:#777">Save the plan first.</div></div>`;
-  const ready = Math.min(+s.Qty || 1, dq + PD.lines.reduce((a, l) => a + (l.logged ? (+l.qty || 0) : (l.awbs && Object.keys(l.awbs).length >= pdBxN(l) ? (+l.qty || 0) : 0)), 0));
+  const srNeed = PD.lines.filter(l => pdSR(l.courier)).reduce((a, l) => a + (+l.qty || 0), 0), ready = Math.min(+s.Qty || 1, dq + PD.lines.reduce((a, l) => a + (l.logged ? (+l.qty || 0) : 0), 0) + Math.min(srNeed, pdSrBooked().reduce((a, r) => a + (+r.qty || 1), 0)));
   $('#pdBox').innerHTML = `<div class="pdhd"><b>📋 Plan dispatch · ${esc(s['Shipment ID'])}</b><span class="g">${esc(s.JC || '')} · ${esc(s.Estimate || '')} · ${esc(s.Company || '')} · ${esc(s.Product || 'Hamper')} · ${esc(s.Qty || 1)} qty${dq ? ' · ' + dq + ' already done, planning the other ' + req : ''}${PD.file ? ' · ' + PD.file.rows.length + ' addresses in file' : ''}</span><button class="x" id="pdX">✕</button></div>
     <div class="pdbd"><div class="pdst"><div class="${dq ? 'ok' : ''}">⓪ Already done ${dq}</div><div class="${saved ? 'ok' : 'on'}">① Plan ${saved ? '✓' : ''} ${tot} / ${req}</div><div class="${saved ? (ready >= (+s.Qty || 1) ? 'ok' : 'on') : ''}">② Book + print labels</div><div class="${ready >= (+s.Qty || 1) ? 'on' : ''}">③ Gate scan · Done</div></div>
     ${PD.msg ? `<div class="pdmsg ${PD.msg.ok ? 'ok' : 'bad'}">${PD.msg.t}</div>` : ''}
@@ -3031,12 +3038,11 @@ function pdActHTML(){
   const srI = PD.lines.map((l, i) => i).filter(i => pdSR(PD.lines[i].courier));
   if (srI.length) jobs.splice(0, 0, { kind:'sr', lines: srI });
   return `<div class="pdact"><h4 class="pdh4">② Book + print labels (right here)</h4>${jobs.map(j => {
-    if (j.kind === 'sr') { const ids = [].concat(...j.lines.map(i => PD.lines[i].ids || [])), booked = [].concat(...j.lines.map(i => Object.keys(PD.lines[i].awbs || {}))), left = ids.length - booked.length;
-      const sizes = [...new Set([].concat(...j.lines.map(i => PD.lines[i].boxRows.map(r => r.t))))].join(', ');
-      return `<div class="pdjob sr"><div><h5>🚀 Shiprocket · ${ids.length} box${ids.length > 1 ? 'es' : ''} · ${j.lines.length} line${j.lines.length > 1 ? 's' : ''}</h5><div class="g">${esc(ids[0] || '')}${ids.length > 1 ? ' … ' + esc(ids[ids.length - 1]) : ''} · 1 order per box · ${esc(sizes)}</div>
-        <div style="margin-top:5px">${booked.length ? `<span class="ok">✓ ${booked.length} booked</span> ${j.lines.map(i => Object.entries(PD.lines[i].awbs || {}).map(([id, a]) => `<span class="awb" title="${esc(id)}">${esc(a.courier || '')} ${esc(a.awb)}</span>`).join('')).join('')}` : '<span class="g">Not booked yet</span>'}${left && booked.length ? ` · <b>${left} left</b>` : ''}</div>
-        ${PD.lastErr ? `<div class="bad" style="margin-top:4px">${esc(PD.lastErr)}</div>` : ''}</div>
-        <div>${left ? `<button class="pdgo sr" data-pdbook="1" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'book' ? '⏳ Booking…' : `🚀 Book ${left} on Shiprocket`}</button>` : ''}${booked.length ? `<button class="pdgo sr" data-pdprint="sr" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-sr' ? '⏳ Making labels…' : `🖨 Print ${booked.length} labels (BoxUp)`}</button>` : ''}${Object.values(PD.srLabel || {}).filter(Boolean).map((u, n) => `<a class="pdgo gh" style="text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">⬇ Shiprocket label PDF${n ? ' ' + (n + 1) : ''}</a>`).join('')}</div></div>`; }
+    if (j.kind === 'sr') { const need = j.lines.reduce((a, i) => a + pdBxN(PD.lines[i]), 0), bk = pdSrBooked(), left = Math.max(0, need - bk.length);
+      return `<div class="pdjob sr"><div><h5>🚀 Shiprocket · ${need} box${need > 1 ? 'es' : ''} · ${j.lines.length} address${j.lines.length > 1 ? 'es' : ''}</h5><div class="g">Book on the Shiprocket page (you choose the courier there), then come back: ⟳ Check bookings, then 🖨 Print.</div>
+        <div style="margin-top:5px">${bk.length ? `<span class="ok">✓ ${bk.length} booked</span> ${bk.map(r => `<span class="awb" title="${esc(r.id + ' · ' + (r.name || ''))}">${esc(r.courier || '')} ${esc(r.awb)}</span>`).join('')}` : '<span class="g">Not booked yet</span>'}${left ? ` · <b>${left} left</b>` : ' · <span class="ok">all booked</span>'}</div></div>
+        <div>${left ? `<a class="pdgo sr" style="text-decoration:none" href="${esc(sxLink(PD.s, 'sr'))}" target="_blank" rel="noopener">🚀 Open Shiprocket booking page →</a>` : ''}<button class="pdgo gh" data-pdsrchk="1" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'srchk' ? '⏳ Checking…' : '⟳ Check bookings'}</button>${bk.length ? `<button class="pdgo sr" data-pdprint="sr" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-sr' ? '⏳ Making labels…' : `🖨 Print ${bk.length} label${bk.length > 1 ? 's' : ''} (BoxUp)`}</button>` : ''}
+        ${left && bk.length ? `<div class="g" style="font-size:11px;margin-top:4px">On the Shiprocket page leave out the ${bk.length} already booked.</div>` : ''}</div></div>`; }
     const ls = j.lines.map(i => PD.lines[i]), bx = ls.reduce((a, l) => a + pdBxN(l), 0), qy = ls.reduce((a, l) => a + (+l.qty || 0), 0), lg = ls.filter(l => l.logged).length, one = ls.length === 1 ? ls[0] : null, key = 'c:' + j.c;
     return `<div class="pdjob ${j.kind}"><div><h5>${one ? 'Line ' + (j.lines[0] + 1) + ' · ' : ''}${/porter/i.test(j.c) ? '🛵' : '📦'} ${esc(j.c)} · ${qy} qty · ${bx} box${bx > 1 ? 'es' : ''}${one ? '' : ' · ' + ls.length + ' addresses'}</h5><div class="g">${one ? esc(one.name || s.Company || '') + ' · ' + esc(one.city || '') + ' ' + esc(one.pin || '') + ' · Order ID ' + esc((one.ids || [])[0] || '') + ' · ' + esc(one.boxRows.map(r => r.n + ' × ' + r.t).join(', ')) : esc(ls.map(l => (l.ids || [])[0]).filter(Boolean).slice(0, 3).join(', ')) + (ls.length > 3 ? ' …' : '')}</div>
       <div style="margin-top:5px">${lg === ls.length ? '<span class="ok">✓ In the Label Log (Ready for Dispatch)</span>' : `<span class="g">${lg} of ${ls.length} in the Label Log: click Save changes</span>`}${/porter|in-house|store/i.test(j.c) ? '' : ' · <span class="g">AWB: add in Assign Courier</span>'}</div></div>
@@ -3062,6 +3068,7 @@ function pdWire(){
   $$('#pdBox [data-pdq]').forEach(x => x.onchange = () => { const l = L[+x.dataset.pdq], was = +l.qty; l.qty = Math.max(1, +x.value || 1);
     if (l.boxRows.length === 1 && pdBxQ(l) === was) { const r = l.boxRows[0]; r.n = Math.max(1, Math.ceil(l.qty / (+r.q || 1))); if (r.n * r.q !== l.qty && r.n === 1) r.q = l.qty; }
     unid(l); re(); });
+  $$('#pdBox [data-pdlq]').forEach(x => x.onchange = () => { const l = L[+x.dataset.pdlq]; l.qty = Math.max(1, +x.value || 1); const t = l.boxRows[0] && l.boxRows[0].t; l.boxRows = pdBxFor(l.qty); unid(l); re(); });
   $$('#pdBox [data-bxt]').forEach(x => x.onchange = () => { const [i, k] = ij(x.dataset.bxt), l = L[i], r = l.boxRows[k];
     if (x.value === 'Custom') Object.assign(r, { t:'Custom', l:'', b:'', h:'' }); else { const nr = pdBxRow(x.value, r.n, pdBxPer(x.value)); if (PD.mode === 'list' || l.boxRows.length === 1) { nr.q = Math.min(nr.q, +l.qty || 1); nr.n = Math.ceil((+l.qty || 1) / nr.q); } l.boxRows[k] = nr; }
     unid(l); re(); });
@@ -3087,6 +3094,7 @@ function pdWire(){
   $('#pdSave').onclick = pdSave;
   $$('#pdBox [data-pdbook]').forEach(b => b.onclick = pdBook);
   $$('#pdBox [data-pdprint]').forEach(b => b.onclick = () => pdPrint(b.dataset.pdprint));
+  $$('#pdBox [data-pdsrchk]').forEach(b => b.onclick = async () => { PD.busy = 'srchk'; pdDraw(); const r = await post({ op:'planFind', id: PD.s['Shipment ID'] }).catch(() => null); if (r && r.ok) PD.find = r.rows; PD.busy = ''; PD.msg = { ok: true, t: pdSrBooked().length + ' booked on Shiprocket for this request.' }; pdDraw(); });
   /* ⓪ link already-done orders */
   const det = $('#pdBox .pdlink'); if (det) det.ontoggle = () => { PD.openLink = det.open; };
   const fq = $('#pdFQ'), fgo = $('#pdFGo'), find = async () => { PD.fq = fq.value; PD.openLink = true; PD.find = null; pdDraw(); const r = await post({ op:'planFind', id: PD.s['Shipment ID'], q: PD.fq.trim() }).catch(() => null); PD.find = r && r.ok ? r.rows : []; pdDraw(); };
@@ -3168,8 +3176,9 @@ async function pdPrint(which){
   try {
     const w = await pdLG(); let entries = [], name;
     if (w.document.documentElement.classList.contains('au-locked')) throw new Error('Sign in to BoxUp in the Label Generator first (your account must be active), then try again.');
-    if (which === 'sr') { PD.lines.forEach(l => { if (!pdSR(l.courier)) return; const bl = pdBoxList(l); (l.ids || []).forEach((id, k) => { const a = (l.awbs || {})[id]; if (!a) return; const b = bl[k] || bl[0];
-        entries = entries.concat(w.labelEntries(pdV(l, id, { courier: a.courier || 'Shiprocket', trackid: a.awb, tracklink: 'https://shiprocket.co/tracking/' + a.awb, hqty: b.q, totalpkg: 1, boxes: [{ t: b.t, l: b.l, b: b.b, h: b.h, n: 1, q: b.q }] }))); }); }); name = PD.s['Shipment ID'] + ' Shiprocket labels'; }
+    if (which === 'sr') { const srl = PD.lines.find(l => pdSR(l.courier)) || PD.lines[0] || {}, b0 = (srl.boxRows || [])[0] || { t:'10×10 · 1', l: 29.5, b: 29, h: 12.4, q: 1 };
+      pdSrBooked().forEach(r => { const l = Object.assign({}, srl, { name: r.name, addr: r.addr, pin: r.pin, city: r.city, state: r.state, phone: r.phone, courier: r.courier, qty: r.qty || 1, boxRows: [{ t: b0.t, l: b0.l, b: b0.b, h: b0.h, n: r.boxes || 1, q: Math.max(1, Math.round((r.qty || 1) / (r.boxes || 1))) }] });
+        entries = entries.concat(w.labelEntries(pdV(l, r.id, { courier: r.courier || 'Shiprocket', trackid: r.awb, tracklink: 'https://shiprocket.co/tracking/' + r.awb }))); }); name = PD.s['Shipment ID'] + ' Shiprocket labels'; }
     else { const c = String(which).replace(/^c:/, ''), ls = PD.lines.filter(l => !pdSR(l.courier) && l.courier === c && l.ids && l.ids.length);
       ls.forEach(l => { entries = entries.concat(w.labelEntries(pdV(l, l.ids[0]))); });
       name = ls.length === 1 ? ls[0].ids[0] + ' ' + (ls[0].name || PD.s.Company || '') : PD.s['Shipment ID'] + ' ' + c + ' labels'; }
