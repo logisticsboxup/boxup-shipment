@@ -106,7 +106,7 @@ table{width:100%;border-collapse:collapse}th{background:#f8f9fb;text-align:left;
 .sxck{border:1.5px solid var(--navy);border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer;color:var(--navy);background:#fff;margin-left:6px}.sxck:disabled{opacity:.5}
 .sxct{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.sxct th{background:#f6f2e8;text-align:left;padding:7px;font-size:12px;color:#555}.sxct td{padding:7px;border-bottom:1px solid #eee;vertical-align:top}.sxct tr.cx td{color:#aaa;text-decoration:line-through}
 .sxcf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.sxcf b{color:#15803d}
-.sxgo{border:0;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;color:#fff;background:var(--navy)}.sxgo.sr{background:#7346f5}
+.sxgo{border:0;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;color:#fff;background:var(--navy)}.sxgo.sr{background:#7346f5}.sxgo+.sxgo{margin-left:6px}
 .sxempty{padding:26px;text-align:center;color:var(--mut)}
 .sxm{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:9000;display:flex;align-items:center;justify-content:center}.sxm[hidden]{display:none}
 .sxbox{background:#fff;border-radius:16px;padding:18px 22px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
@@ -1366,6 +1366,40 @@ body::before{content:"";position:fixed;inset:0;background:#1E6B4F;mix-blend-mode
 /* fit-to-screen fix 23 Dec */
 .dgrid>*,.dleft,.calcard,.card.log{min-width:0}.tw{overflow-x:auto;max-width:100%}.cal>*{min-width:0}.cal .ev,.cal button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #lrows td{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+/* 📋 Plan dispatch pop-up */
+.pdm{position:fixed;inset:0;background:rgba(10,20,14,.6);z-index:9500;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 0}.pdm[hidden]{display:none}
+.pdbox{background:#fff;border-radius:18px;width:min(1240px,96vw);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;font-size:13.5px}
+.pdhd{background:var(--navy,#17321f);color:#fff;padding:13px 18px;display:flex;align-items:center;gap:12px}.pdhd b{font-family:Georgia,serif;font-size:18px}.pdhd .g{color:#cfe0d4;font-size:12.5px}.pdhd .x{margin-left:auto;background:#ffffff26;border:0;color:#fff;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer}
+.pdbd{padding:14px 18px}.pdgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.pdst{display:flex;margin-bottom:12px}.pdst div{flex:1;text-align:center;padding:8px;font-weight:800;font-size:12.5px;background:#eef2ee;color:#6b7a70}.pdst div.on{background:#17321f;color:#fff}.pdst div.ok{background:#dff0e3;color:#1f6b35}.pdst div:first-child{border-radius:10px 0 0 10px}.pdst div:last-child{border-radius:0 10px 10px 0}
+.pdtabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.pdtabs button{border:1.5px solid #cdd8cf;background:#fff;border-radius:20px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer}.pdtabs button.on{background:#17321f;color:#fff;border-color:#17321f}
+.pdh4{margin:4px 0 8px;font-family:Georgia,serif;color:#17321f;font-size:15.5px}
+.pdbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.pdbar button,.pdb{border:1px solid #cdd8cf;background:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12.5px;cursor:pointer}.pdbar input{border:1px solid #cdd8cf;border-radius:8px;padding:6px 9px;font-size:12.5px;margin-left:auto;width:210px}
+.pdtw{max-height:52vh;overflow:auto;border:1px solid #e3e9e4;border-radius:10px}
+.pdt{width:100%;border-collapse:collapse;font-size:12.5px}.pdt th{position:sticky;top:0;background:#17321f;color:#fff;text-align:left;padding:7px;font-size:11.5px;z-index:1}.pdt td{padding:5px 7px;border-bottom:1px solid #eef1ee;vertical-align:middle}.pdt td.c{text-align:center}
+.pdt input.nm{border:1px solid transparent;border-radius:6px;padding:4px 6px;font-weight:700;width:150px;font-size:12.5px}.pdt input.nm:hover,.pdt input.nm:focus{border-color:#cdd8cf}.pdt input.nm.no{background:#fff6ea;border-color:#f0c88e}
+.pdt .oid{display:block;color:#888;font-size:10.5px}
+.pdz{display:inline-block;border-radius:12px;padding:2px 8px;font-size:10.5px;font-weight:800;color:#fff;background:#5f7d6a}.pdz.blr{background:#e08a1e}
+select.pdc{border:1.5px solid #cdd8cf;border-radius:8px;padding:5px 7px;font-weight:700;font-size:12.5px;background:#fff;max-width:190px}select.pdc.po{border-color:#e08a1e;background:#fff6ea;color:#8a4f00}select.pdc.sr{border-color:#7346f5;background:#f3efff;color:#4a2bb5}
+.pdln{border:1.5px solid #e1e8e2;border-left:6px solid #9fb3a5;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:44px 80px minmax(0,1fr) 200px 28px;gap:10px;align-items:start}
+.pdln.po{border-left-color:#e08a1e}.pdln.sr{border-left-color:#7346f5}.pdln .lb{font-size:10px;font-weight:800;color:#777;margin-bottom:3px;letter-spacing:.03em}
+.pdln input,.pdln textarea{width:100%;box-sizing:border-box;border:1.5px solid #cdd8cf;border-radius:8px;padding:6px 8px;font-size:13px;font-family:inherit}.pdln .q{font-size:19px;font-weight:900;text-align:center}
+.pdln .adg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pdln .adg .w{grid-column:1/-1}.pdln .n{font-weight:900;font-size:18px;text-align:center;padding-top:16px}
+.pdln .del{border:0;background:none;color:#b42318;font-size:18px;cursor:pointer;padding-top:16px}.pdln .pk{font-size:11.5px;margin-top:4px}.pdln .pk select{font-size:11.5px;border:1px solid #cdd8cf;border-radius:6px;padding:2px 4px;max-width:100%}
+.pdadd{border:1.5px dashed #9fb3a5;border-radius:12px;padding:10px;text-align:center;font-weight:800;color:#17321f;cursor:pointer;background:#fff;width:100%}
+.pdsum{background:#f8faf8;border:1px solid #e3e9e4;border-radius:14px;padding:12px;position:sticky;top:0}
+.pdsum .r{display:flex;justify-content:space-between;padding:8px 10px;border-radius:9px;margin-bottom:6px;font-weight:800}.pdsum .r.po{background:#fff6ea;color:#8a4f00}.pdsum .r.sr{background:#f3efff;color:#4a2bb5}.pdsum .r.ot{background:#eef2ee}.pdsum .r.t{background:#e8f0ea}.pdsum .r.bad{background:#fde8e6;color:#b42318}
+.pdw{font-size:12px;color:#8a4f00;background:#fff6ea;border-radius:8px;padding:7px 9px;margin:6px 0}
+.pdgo{display:block;width:100%;text-align:center;border:0;border-radius:10px;padding:11px;font-weight:900;color:#fff;font-size:13.5px;margin-top:8px;cursor:pointer;background:#17321f}.pdgo.po{background:#e08a1e}.pdgo.sr{background:#7346f5}.pdgo.gh{background:#fff;color:#17321f;border:1.5px solid #cdd8cf}.pdgo:disabled{opacity:.5;cursor:default}
+.pdact{border-top:2px dashed #dfe6e0;margin-top:14px;padding-top:10px}
+.pdjob{border-radius:13px;padding:11px 13px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:center}
+.pdjob.po{background:#fff8ef;border:1.5px solid #f0c88e}.pdjob.sr{background:#f6f2ff;border:1.5px solid #c9b8ff}.pdjob.ot{background:#f3f7f4;border:1.5px solid #cfdcd2}
+.pdjob h5{margin:0 0 3px;font-size:14.5px}.pdjob .g{color:#666;font-size:12px}.pdjob .ok{color:#1f6b35;font-weight:800}.pdjob .bad{color:#b42318;font-weight:700}
+.pdjob .awb{display:inline-block;background:#fff;border:1px solid #ddd;border-radius:6px;padding:1px 6px;margin:2px 3px 0 0;font-size:11.5px;font-family:monospace}
+.pdft{display:flex;justify-content:space-between;align-items:center;background:#f4f6f4;padding:11px 18px;font-size:13px;gap:10px;flex-wrap:wrap}
+.pdpill{background:#fff6ea;color:#8a4f00;font-weight:900;border-radius:14px;padding:3px 10px}
+.pdmsg{padding:10px;border-radius:9px;margin:6px 0;font-size:12.5px}.pdmsg.ok{background:#dff0e3;color:#1f6b35}.pdmsg.bad{background:#fde8e6;color:#b42318}.pdmsg.inf{background:#eef2ee}
+
 </style></head><body><div class="loadbar" id="loadBar"></div>
 
 <div class="hdr">
@@ -1799,6 +1833,7 @@ body::before{content:"";position:fixed;inset:0;background:#1E6B4F;mix-blend-mode
     <div class="sxwrap"><table class="sxt"><thead><tr><th>JC / Estimate</th><th>Recipient</th><th>City · Pincode</th><th>Courier</th><th>Planned for</th><th>Sales person</th><th>Boxes</th><th>Status</th><th></th></tr></thead><tbody id="sxBody"></tbody></table></div>
   </div></section>
   <div class="sxm" id="sxModal" hidden><div class="sxbox" id="sxBox"></div></div>
+  <div class="pdm" id="pdModal" hidden><div class="pdbox" id="pdBox"></div></div>
   <section class="page" id="p-rate">
     <div class="rh"><h2>Rates &amp; Service</h2><span class="src" id="rateUpd">Standard rates</span></div>
     <div class="rgrid2">
@@ -1959,10 +1994,10 @@ function sxRows(){
       <td><b>${esc(s.Service) || '—'}</b><span class="g">${esc(s.Type || '')}</span></td>
       <td>${esc(String(s['Delivery Date'] || '').split(',')[0]) || '—'}<span class="g">${esc(String(s['Delivery Date'] || '').split(',')[1] || '')}</span></td>
       <td>${esc(s['Sales Person']) || '—'}</td><td>${esc(s.Qty || 1)}</td><td>${sxChip(s)}</td>
-      <td style="white-space:nowrap">${sxOpen(s) ? `<button class="sxgo ${m ? 'sr' : ''}" data-sxgo="${id}">${m ? 'Shiprocket →' : 'Fill label →'}</button>` : ''}<button class="sxck" data-sxck="${id}">⟳ Check status</button></td></tr>`; }).join('')
+      <td style="white-space:nowrap">${sxOpen(s) ? `<button class="sxgo" data-sxplan="${id}">📋 Plan dispatch →</button>` : ''}<button class="sxck" data-sxck="${id}">⟳ Check status</button></td></tr>`; }).join('')
     : `<tr><td colspan="9" class="sxempty">Nothing here. New shipments from Create Shipment show up here.</td></tr>`;
-  $$('#sxBody [data-sx]').forEach(tr => tr.onclick = e => { if (e.target.closest('[data-sxgo]')) return; sxView(tr.dataset.sx); });
-  $$('#sxBody [data-sxgo]').forEach(b => b.onclick = e => { e.stopPropagation(); sxGo(b.dataset.sxgo); });
+  $$('#sxBody [data-sx]').forEach(tr => tr.onclick = e => { if (e.target.closest('[data-sxplan],[data-sxck]')) return; sxView(tr.dataset.sx); });
+  $$('#sxBody [data-sxplan]').forEach(b => b.onclick = e => { e.stopPropagation(); pdOpen(b.dataset.sxplan); });
   $$('#sxBody [data-sxck]').forEach(b => b.onclick = e => { e.stopPropagation(); sxCheck(b.dataset.sxck, b); });
 }
 /* ⟳ Check status: every order of the request (last 4 digits of each Estimate no.) with qty, labels and a full check */
@@ -2014,12 +2049,12 @@ async function sxCheck(id, btn){
     $('#sxModal').hidden = true; sxDraw();
   };
 }
-function sxLink(s){
-  if (!sxMulti(s)) return SX_LG + '?fill=' + encodeURIComponent(s['Shipment ID']);
+function sxLink(s, to){
+  if (to === 'lbl' || (!to && !sxMulti(s))) return SX_LG + '?fill=' + encodeURIComponent(s['Shipment ID']);
   const u = new URLSearchParams({ shp: s['Shipment ID'], co: s.Company || '', est: s.Estimate || '', jc: s.JC || '', type: /product/i.test(s.Product || '') ? 'P' : 'H', n: s.Qty || '', file: /^http/.test(s['Address File'] || '') ? s['Address File'] : '' });
   return SX_SR + '?' + u.toString();
 }
-function sxGo(id){ const s = SHIPS.find(x => x['Shipment ID'] === id); if (s) window.open(sxLink(s), '_blank', 'noopener'); }
+function sxGo(id, to){ const s = SHIPS.find(x => x['Shipment ID'] === id); if (s) window.open(sxLink(s, to), '_blank', 'noopener'); }
 function sxView(id){
   const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return; const m = sxMulti(s), kv = (k, v) => v ? `<span>${k}</span><b>${esc(v)}</b>` : '';
   const head = `<button class="sxx" id="sxX">✕</button><span class="sxtag ${m ? 'sxt2' : 'sxt1'}">${m ? 'MULTIPLE ADDRESSES · ' + esc(s.Qty || '?') + ' RECIPIENTS' : 'SINGLE ADDRESS · 1 RECIPIENT'}</span>
@@ -2029,15 +2064,15 @@ function sxView(id){
   const note = s.Note ? `<div class="sxnote">📝 Note: ${esc(s.Note)}</div>` : '';
   let body;
   if (!m) body = `<div class="sxsec">Ship to</div><div class="sxkv">${kv('Recipient', s.Receiver)}${kv('Company', s.Company)}${kv('Phone', s.Phone)}${kv('Alt contact', [s['Alt Name'], s['Alt Phone']].filter(Boolean).join(' · '))}${kv('Address', s.Address)}${kv('City · State', [s.City, s.State].filter(Boolean).join(', '))}${kv('Pincode', s.Pincode)}${kv('Map / link', s.Link)}</div>`
-    + ship + note + `<a class="sxbig" href="${esc(sxLink(s))}" target="_blank" rel="noopener">🏷 Open in Label Generator → (all filled)</a>`;
+    + ship + note + (sxOpen(s) ? `<button class="sxbig" data-sxplan2="${esc(s['Shipment ID'])}">📋 Plan dispatch → book + print labels here</button>` : '');
   else body = `<div class="sxsum"><div><small>RECIPIENTS</small><b>${esc(s.Qty || '?')}</b></div><div><small>DISPATCHED</small><b>${esc(s.Dispatched || 0)}</b></div><div><small>PRODUCT</small><b style="font-size:15px">${esc(s.Product || '—')}</b></div><div><small>SERVICE</small><b style="font-size:15px">${esc(s.Service || '—')}</b></div></div>`
     + `<div class="sxsec">Company &amp; sender</div><div class="sxkv">${kv('Company', s.Company)}${kv('Sender name', s['Sender Name'])}${kv('Sender phone', s['Sender Phone'])}</div>`
     + ship + note
     + `<div class="sxsec">Recipient list</div><div class="g" style="margin-top:6px">${/^http/.test(s['Address File'] || '') ? `All ${esc(s.Qty || '')} addresses are in the address file from Sales.` : '⚠ No address file attached. Ask the sales person for it.'}</div>`
-    + `<a class="sxbig sr" href="${esc(sxLink(s))}" target="_blank" rel="noopener">🚀 Open in Shiprocket page → book all ${esc(s.Qty || '')}</a>`
+    + (sxOpen(s) ? `<button class="sxbig" data-sxplan2="${esc(s['Shipment ID'])}">📋 Plan dispatch → split, book + print labels here</button>` : '')
     + (/^http/.test(s['Address File'] || '') ? `<div class="sxsm"><a href="${esc(s['Address File'])}" target="_blank" rel="noopener">📄 Open address file</a></div>` : '');
   $('#sxBox').className = 'sxbox' + (m ? ' wide' : ''); $('#sxBox').innerHTML = head + body; $('#sxModal').hidden = false;
-  $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
+  $('#sxX').onclick = () => { $('#sxModal').hidden = true; }; $$('#sxBox [data-sxplan2]').forEach(b => b.onclick = () => { $('#sxModal').hidden = true; pdOpen(b.dataset.sxplan2); });
 }
 document.getElementById('sxModal').addEventListener('click', e => { if (e.target.id === 'sxModal') e.target.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sxModal').hidden) $('#sxModal').hidden = true; });
@@ -2798,5 +2833,229 @@ $('#jcInput').addEventListener('input', e => { const v = e.target.value.replace(
 $('#estInput').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (v.length >= 4) { handleEstKey({ key:'Enter', preventDefault(){}, target:e.target }); } }); salesLists(); draw(); reqDraw(); logDraw(); rateUI(); csReqShow(); spSync(); loadAll(); setInterval(() => loadAll(true), 120000); try{ buildDateTimeWidget(); }catch(e){} updateLocationAndServices(); toggleDispatchMode();
 </script>
 
-<script>/* new day: reload so Today moves */(function(){var d=new Date().toDateString();setInterval(function(){if(new Date().toDateString()!==d)location.reload();},60000);})();</script>
+<script>/* new day: reload so Today moves */(function(){var d=new Date().toDateString();setInterval(function(){if(new Date().toDateString()!==d)location.reload();},60000);})();/* ================= 📋 PLAN DISPATCH (pop-up): split a request into lines, pick a courier per line, book Shiprocket + print labels here ================= */
+const PD_COURIERS = ['Shiprocket', 'Porter', 'Shree Anjani', 'Blue Dart', 'DTDC', 'India Post', 'Mark Express', 'In-House', 'Store Pickup'];
+const PD_FIELDS = [
+  { k:'name', keys:['customer name','consignee name','receiver name','recipient name','employee name','full name','name','consignee','receiver','recipient'] },
+  { k:'mobile', keys:['mobile no','mobile number','mobile','phone no','phone number','phone','contact no','contact number','contact','mob','cell','number'] },
+  { k:'city', keys:['address city','city','town','district'] },
+  { k:'state', keys:['address state','state'] },
+  { k:'pin', keys:['address pincode','pincode','pin code','pin','zip','postal code','postcode'] },
+  { k:'addr2', keys:['address line 2','address 2','address2'] },
+  { k:'landmark', keys:['landmark'] },
+  { k:'qty', keys:['no of hampers','no of gifts','hampers','quantity','qty','units'] },
+  { k:'addr', keys:['address line 1','shipping address','complete address','full address','delivery address','to address','address 1','address'] }];
+const PD = { s:null, mode:'qty', lines:[], file:null, fileErr:'', q:'', sel:new Set(), busy:'', msg:null, srLabel:{}, lg:null };
+const pdA = b => fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(r => r.json());
+const pdTok = () => { try { const a = JSON.parse(localStorage.getItem('boxup.auth') || 'null'); return a && a.tok || ''; } catch (e) { return ''; } };
+const pdNorm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const pdBlr = p => /^56\d{4}$/.test(String(p || ''));
+const pdSR = c => /shiprocket/i.test(c || '');
+const pdCls = c => pdSR(c) ? 'sr' : /porter|in-house/i.test(c || '') ? 'po' : 'ot';
+const pdReq = () => Math.max(1, (+PD.s.Qty || 1) - (+PD.base || 0));
+const pdTotal = () => PD.lines.reduce((a, l) => a + (+l.qty || 0), 0);
+const pdSaved = () => PD.lines.length && PD.lines.every(l => l.ids && l.ids.length);
+let PD_PIN = null;
+function pdPins(){ if (PD_PIN) return Promise.resolve(PD_PIN);
+  return fetch(SX_SR + 'pins.json').then(r => r.json()).then(j => { const m = new Map(); let p = 0; for (const e of j.p.split(';')) { const [d, c, st] = e.split(','); p += parseInt(d, 36); m.set(String(p), [j.c[parseInt(c, 36)], j.s[st ? parseInt(st, 36) : 0]]); } PD_PIN = m; return m; }).catch(() => (PD_PIN = new Map())); }
+function pdXlsx(){ return window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function pdDefCourier(pin){ return pdBlr(pin) ? 'Porter' : 'Shiprocket'; }
+function pdFromReq(s){ const c = /porter/i.test(s.Service || '') ? 'Porter' : /in-?house/i.test(s.Service || '') ? 'In-House' : /store/i.test(s.Service || '') ? 'Store Pickup' : pdDefCourier(s.Pincode);
+  return { qty: pdReq(), name: s.Receiver || '', phone: s.Phone || '', addr: s.Address || '', city: s.City || '', state: s.State || '', pin: String(s.Pincode || '').replace(/\D/g, ''), courier: c, boxes: pdReq() }; }
+
+async function pdOpen(id){
+  const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return;
+  PD.s = s; PD.q = ''; PD.sel = new Set(); PD.msg = null; PD.busy = ''; PD.file = null; PD.fileErr = ''; PD.srLabel = {};
+  let plan = {}; try { plan = JSON.parse(s.Plan || '{}'); } catch (e) {}
+  PD.base = plan.lines && plan.lines.length ? (+plan.base || 0) : Math.min(+s.Dispatched || 0, (+s.Qty || 1) - 1);
+  if (plan.lines && plan.lines.length) { PD.lines = plan.lines; PD.mode = plan.mode || 'qty'; PD.srLabel = plan.srLabel || {}; }
+  else if (sxMulti(s) && /^http/.test(s['Address File'] || '')) { PD.mode = 'list'; PD.lines = []; }
+  else { PD.mode = 'qty'; PD.lines = [sxMulti(s) ? { qty: pdReq(), name:'', phone:'', addr:'', city:'', state:'', pin:'', courier:'Shiprocket', boxes: pdReq() } : pdFromReq(s)]; }
+  $('#pdModal').hidden = false; pdDraw();
+  if (/^http/.test(s['Address File'] || '')) pdLoadFile();
+}
+async function pdLoadFile(){
+  const tok = pdTok(); if (!tok) { PD.fileErr = 'Sign in to BoxUp (Label Generator) so the address file loads here.'; pdDraw(); return; }
+  PD.fileErr = 'Loading the address file…'; pdDraw();
+  try {
+    const [j] = await Promise.all([pdA({ action:'shpfile', tok, id: PD.s['Shipment ID'] }), pdXlsx(), pdPins()]);
+    if (!j.ok) { PD.fileErr = j.error || 'Could not load the address file'; pdDraw(); return; }
+    const bin = atob(j.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const wb = XLSX.read(u, { type:'array' }), aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:false, defval:'' });
+    let best = 0, bs = -1; for (let i = 0; i < Math.min(15, aoa.length); i++) { let sc = 0; for (const c of aoa[i]) { const h = pdNorm(c); if (h && PD_FIELDS.some(f => f.keys.some(k => h === k || h.includes(k)))) sc++; } if (sc > bs) { bs = sc; best = i; } }
+    const hd = (aoa[best] || []).map(h => pdNorm(h)), map = {}, used = new Set();
+    for (const f of PD_FIELDS) { let hit = -1;
+      for (const k of f.keys) { hit = hd.findIndex((h, i) => !used.has(i) && h === k); if (hit >= 0) break; }
+      if (hit < 0) for (const k of f.keys) { if (k.length < 4) continue; hit = hd.findIndex((h, i) => !used.has(i) && h.includes(k)); if (hit >= 0) break; }
+      map[f.k] = hit; if (hit >= 0) used.add(hit); }
+    const cell = (r, k) => map[k] >= 0 ? String(r[map[k]] == null ? '' : r[map[k]]).trim() : '';
+    const rows = aoa.slice(best + 1).filter(r => r.some(c => String(c).trim() !== '')).map((r, i) => {
+      let pin = cell(r, 'pin').replace(/\.0+$/, '').replace(/\D/g, ''); let addr = cell(r, 'addr'); const a2 = cell(r, 'addr2'); if (a2) addr = addr ? addr + ', ' + a2 : a2;
+      if (!pin) { const m = addr.match(/\b(\d{3})\s?(\d{3})\b(?!.*\b\d{3}\s?\d{3}\b)/); if (m) pin = m[1] + m[2]; }
+      const L = PD_PIN && PD_PIN.get(pin); let ph = cell(r, 'mobile').replace(/\.0+$/, '').replace(/\D/g, ''); if (ph.length === 12 && ph.startsWith('91')) ph = ph.slice(2);
+      return { n: i + 1, name: cell(r, 'name').replace(/\s+/g, ' '), phone: ph, addr: addr.replace(/\s+/g, ' '), landmark: cell(r, 'landmark'), city: L ? L[0] : cell(r, 'city'), state: L ? L[1] : cell(r, 'state'), pin, qty: Math.max(1, parseInt(cell(r, 'qty'), 10) || 1) };
+    });
+    PD.file = { name: j.name, rows }; PD.fileErr = rows.length ? '' : 'The address file has no rows';
+    if (PD.mode === 'list' && !PD.lines.length) PD.lines = rows.map(r => Object.assign({}, r, { courier: pdDefCourier(r.pin), boxes: r.qty }));
+  } catch (e) { PD.fileErr = 'Could not read the address file: ' + (e.message || e); }
+  pdDraw();
+}
+function pdCourierSel(cur, attr){ return `<select class="pdc ${pdCls(cur)}" ${attr}>${PD_COURIERS.map(c => `<option${c === cur ? ' selected' : ''}>${c}</option>`).join('')}</select>`; }
+function pdDraw(){
+  const s = PD.s; if (!s) return; const saved = pdSaved(), tot = pdTotal(), req = pdReq(), lock = l => !!(l.logged || (l.awbs && Object.keys(l.awbs).length));
+  const anyBooked = PD.lines.some(l => (l.ids || []).length && (l.logged || (l.awbs && Object.keys(l.awbs).length)));
+  let left;
+  const tabs = `<div class="pdtabs"><button data-pdmode="list" class="${PD.mode === 'list' ? 'on' : ''}" ${anyBooked ? 'disabled' : ''}>📍 One address per person (address file)</button><button data-pdmode="qty" class="${PD.mode === 'qty' ? 'on' : ''}" ${anyBooked ? 'disabled' : ''}>📦 By quantity: bulk to a few points</button></div>`;
+  if (PD.mode === 'list') {
+    const q = PD.q.trim().toLowerCase(), rows = PD.lines.map((l, i) => [l, i]).filter(([l]) => !q || [l.name, l.city, l.pin, l.addr].join(' ').toLowerCase().includes(q));
+    left = `${tabs}${PD.fileErr ? `<div class="pdmsg ${/loading/i.test(PD.fileErr) ? 'inf' : 'bad'}">${esc(PD.fileErr)}</div>` : ''}
+      <div class="pdbar"><b>Set courier for</b><button data-pdbulk="sel">☑ ${PD.sel.size} selected → <select id="pdSelC">${PD_COURIERS.map(c => `<option>${c}</option>`).join('')}</select></button><button data-pdbulk="blr">All Bengaluru → Porter</button><button data-pdbulk="out">All outstation → Shiprocket</button><input id="pdQ" placeholder="🔍 Search name, city, pincode" value="${esc(PD.q)}"></div>
+      <div class="pdtw"><table class="pdt"><thead><tr><th class="c"><input type="checkbox" id="pdAll"></th><th>#</th><th>Name · Order ID</th><th>Address</th><th>Pincode</th><th>Zone</th><th>Courier</th><th class="c">Qty</th></tr></thead><tbody>
+      ${rows.map(([l, i]) => `<tr><td class="c"><input type="checkbox" data-pdsel="${i}" ${PD.sel.has(i) ? 'checked' : ''} ${lock(l) ? 'disabled' : ''}></td><td>${i + 1}</td>
+        <td><input class="nm ${l.name ? '' : 'no'}" data-pdnm="${i}" value="${esc(l.name)}" placeholder="No name" ${lock(l) ? 'disabled' : ''}>${l.ids && l.ids.length ? `<span class="oid">${esc(l.ids.join(', '))}</span>` : ''}</td>
+        <td style="max-width:330px">${esc(l.addr)}<span class="oid">${esc([l.city, l.state].filter(Boolean).join(', '))}${l.phone ? ' · 📞 ' + esc(l.phone) : ' · ⚠ no phone'}</span></td><td>${esc(l.pin) || '<span class="bad">—</span>'}</td>
+        <td><span class="pdz ${pdBlr(l.pin) ? 'blr' : ''}">${pdBlr(l.pin) ? 'Bengaluru' : 'Outstation'}</span></td><td>${lock(l) ? `<b>${esc(l.courier)}</b>` : pdCourierSel(l.courier, `data-pdc="${i}"`)}</td><td class="c">${esc(l.qty)}</td></tr>`).join('') || `<tr><td colspan="8" style="padding:16px;text-align:center;color:#888">${PD.fileErr ? 'No addresses loaded.' : 'Loading…'}</td></tr>`}</tbody></table></div>
+      <div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">Bengaluru pincodes (560xxx) start as Porter, others as Shiprocket. Click a name to type it.</div>`;
+  } else {
+    const opts = PD.file ? `<select data-pdpick="IDX"><option value="">↺ Pick from address file…</option>${PD.file.rows.map((r, k) => `<option value="${k}">${esc((r.name || 'No name') + ' · ' + (r.city || '') + ' ' + r.pin)}</option>`).join('')}</select> · ` : '';
+    left = `${tabs}<h4 class="pdh4">Lines</h4>${PD.lines.map((l, i) => { const lk = lock(l) && (l.logged || (l.awbs && Object.keys(l.awbs).length)); return `<div class="pdln ${pdCls(l.courier)}"><div class="n">${i + 1}</div>
+      <div><div class="lb">QTY</div><input class="q" type="number" min="1" data-pdq="${i}" value="${esc(l.qty)}" ${lk ? 'disabled' : ''}>${!pdSR(l.courier) ? `<div class="lb" style="margin-top:6px">BOXES</div><input type="number" min="1" data-pdbx="${i}" value="${esc(l.boxes || l.qty)}" ${lk ? 'disabled' : ''}>` : '<div class="g2" style="font-size:11px;color:#777;margin-top:4px">1 order per box</div>'}</div>
+      <div><div class="lb">DELIVER TO (single point)</div><div class="adg">
+        <input data-pdf="${i}|name" placeholder="Name (blank = company name)" value="${esc(l.name)}" ${lk ? 'disabled' : ''}><input data-pdf="${i}|phone" placeholder="Phone" value="${esc(l.phone)}" ${lk ? 'disabled' : ''}>
+        <textarea class="w" rows="2" data-pdf="${i}|addr" placeholder="Address" ${lk ? 'disabled' : ''}>${esc(l.addr)}</textarea>
+        <input data-pdf="${i}|pin" placeholder="Pincode" value="${esc(l.pin)}" ${lk ? 'disabled' : ''}><input data-pdf="${i}|city" placeholder="City" value="${esc(l.city)}" ${lk ? 'disabled' : ''}></div>
+        ${lk ? `<div class="pk">Order ID ${esc((l.ids || []).join(', '))}</div>` : `<div class="pk">${opts.replace('IDX', i)}<a href="#" data-pdsame="${i}">📋 Same as sender</a></div>`}</div>
+      <div><div class="lb">COURIER</div>${lk ? `<b>${esc(l.courier)}</b>` : pdCourierSel(l.courier, `data-pdc="${i}"`)}<div class="g2" style="font-size:11px;color:#777;margin-top:5px">${pdSR(l.courier) ? 'Booked here on Shiprocket, best rate' : /porter|in-house/i.test(l.courier) ? 'Local delivery, no booking' : /store/i.test(l.courier) ? 'Customer collects from BoxUp' : 'AWB added in Assign Courier'}</div></div>
+      <button class="del" data-pddel="${i}" title="Remove line" ${lk ? 'disabled style="opacity:.3"' : ''}>✕</button></div>`; }).join('')}
+      <button class="pdadd" id="pdAdd">＋ Add line (another point / courier)</button>`;
+  }
+  const g = {}; PD.lines.forEach(l => { g[l.courier] = (g[l.courier] || 0) + (+l.qty || 0); });
+  const noName = PD.lines.filter(l => !String(l.name || '').trim()).length, noPin = PD.lines.filter(l => !/^\d{6}$/.test(String(l.pin || ''))).length;
+  const sum = `<div class="pdsum"><h4 class="pdh4">Split</h4>${Object.keys(g).map(c => `<div class="r ${pdCls(c)}">${c === 'Shiprocket' ? '🚀' : /porter/i.test(c) ? '🛵' : '📦'} ${esc(c)}<span>${g[c]}</span></div>`).join('')}
+    <div class="r ${tot === req ? 't' : 'bad'}">Total<span>${tot} / ${req} ${tot === req ? '✓' : ''}</span></div>
+    ${tot !== req ? `<div class="pdw">⚠ ${tot < req ? (req - tot) + ' not planned yet' : (tot - req) + ' more than the request'}. You can still save and work on these lines.</div>` : ''}
+    ${noName ? `<div class="pdw">⚠ ${noName} line${noName > 1 ? 's have' : ' has'} no name: the label uses the company name "${esc(s.Company || 'The Manager')}".</div>` : ''}
+    ${noPin ? `<div class="pdw" style="background:#fde8e6;color:#b42318">⚠ ${noPin} line${noPin > 1 ? 's have' : ' has'} no 6-digit pincode.</div>` : ''}
+    <button class="pdgo" id="pdSave" ${PD.busy ? 'disabled' : ''}>💾 ${saved ? 'Save changes' : 'Save plan → give Order IDs'}</button>
+    <div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">Saving gives every line its Order ID and puts Porter / local / direct lines in the Label Log (Ready for Dispatch). Shiprocket lines go in when booked.</div></div>`;
+  const act = saved ? pdActHTML() : `<div class="pdact"><h4 class="pdh4">② Book + print labels</h4><div class="g2" style="color:#777">Save the plan first.</div></div>`;
+  const done = Math.min(req, PD.lines.reduce((a, l) => a + (l.logged ? (+l.qty || 0) : Object.keys(l.awbs || {}).length), 0));
+  $('#pdBox').innerHTML = `<div class="pdhd"><b>📋 Plan dispatch · ${esc(s['Shipment ID'])}</b><span class="g">${esc(s.JC || '')} · ${esc(s.Estimate || '')} · ${esc(s.Company || '')} · ${esc(s.Product || 'Hamper')} · ${esc(s.Qty || 1)} qty${PD.base ? ' · ' + PD.base + ' already sent before this plan, planning the other ' + req : ''}${PD.file ? ' · ' + PD.file.rows.length + ' addresses in file' : ''}</span><button class="x" id="pdX">✕</button></div>
+    <div class="pdbd"><div class="pdst"><div class="${saved ? 'ok' : 'on'}">① Plan lines ${saved ? '✓' : ''} ${tot} / ${req}</div><div class="${saved ? (done >= req ? 'ok' : 'on') : ''}">② Book + print labels</div><div class="${done >= req ? 'on' : ''}">③ Gate scan · Done</div></div>
+    ${PD.msg ? `<div class="pdmsg ${PD.msg.ok ? 'ok' : 'bad'}">${PD.msg.t}</div>` : ''}
+    <div class="pdgrid"><div>${left}</div><div>${sum}</div></div>${act}</div>
+    <div class="pdft"><span>Ready ${done} / ${req} <span class="g2" style="color:#777">· progress moves to Done after the gate scan</span></span><span style="display:flex;gap:8px"><button class="pdb" id="pdChk">⟳ Check status</button><button class="pdb" id="pdClose">Close</button></span></div>`;
+  pdWire();
+}
+function pdActHTML(){
+  const s = PD.s, jobs = [];
+  const byC = {}; PD.lines.forEach((l, i) => { if (pdSR(l.courier)) return; if (!byC[l.courier]) { byC[l.courier] = { kind: pdCls(l.courier), lines: [], c: l.courier }; jobs.push(byC[l.courier]); } byC[l.courier].lines.push(i); });
+  const srI = PD.lines.map((l, i) => i).filter(i => pdSR(PD.lines[i].courier));
+  if (srI.length) jobs.splice(0, 0, { kind:'sr', lines: srI });
+  return `<div class="pdact"><h4 class="pdh4">② Book + print labels (right here)</h4>${jobs.map((j, k) => {
+    if (j.kind === 'sr') { const ids = [].concat(...j.lines.map(i => PD.lines[i].ids || [])), booked = [].concat(...j.lines.map(i => Object.keys(PD.lines[i].awbs || {}))), left = ids.length - booked.length;
+      return `<div class="pdjob sr"><div><h5>🚀 Shiprocket · ${ids.length} box${ids.length > 1 ? 'es' : ''} · ${j.lines.length} line${j.lines.length > 1 ? 's' : ''}</h5><div class="g">${esc(ids[0] || '')}${ids.length > 1 ? ' … ' + esc(ids[ids.length - 1]) : ''} · 1 order per box · 2 kg · 28 × 28 × 12 cm</div>
+        <div style="margin-top:5px">${booked.length ? `<span class="ok">✓ ${booked.length} booked</span> ${j.lines.map(i => Object.entries(PD.lines[i].awbs || {}).map(([id, a]) => `<span class="awb" title="${esc(id)}">${esc(a.courier || '')} ${esc(a.awb)}</span>`).join('')).join('')}` : '<span class="g">Not booked yet</span>'}${left && booked.length ? ` · <b>${left} left</b>` : ''}</div>
+        ${PD.lastErr ? `<div class="bad" style="margin-top:4px">${esc(PD.lastErr)}</div>` : ''}</div>
+        <div>${left ? `<button class="pdgo sr" data-pdbook="1" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'book' ? '⏳ Booking…' : `🚀 Book ${left} on Shiprocket`}</button>` : ''}${booked.length ? `<button class="pdgo sr" data-pdprint="sr" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-sr' ? '⏳ Making labels…' : `🖨 Print ${booked.length} labels (BoxUp)`}</button>` : ''}${Object.values(PD.srLabel || {}).filter(Boolean).map((u, n) => `<a class="pdgo gh" style="text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">⬇ Shiprocket label PDF${n ? ' ' + (n + 1) : ''}</a>`).join('')}</div></div>`; }
+    const ls = j.lines.map(i => PD.lines[i]), bx = ls.reduce((a, l) => a + (+l.boxes || +l.qty || 1), 0), qy = ls.reduce((a, l) => a + (+l.qty || 0), 0), lg = ls.filter(l => l.logged).length, one = ls.length === 1 ? ls[0] : null, key = 'c:' + j.c;
+    return `<div class="pdjob ${j.kind}"><div><h5>${one ? 'Line ' + (j.lines[0] + 1) + ' · ' : ''}${/porter/i.test(j.c) ? '🛵' : '📦'} ${esc(j.c)} · ${qy} qty · ${bx} box${bx > 1 ? 'es' : ''}${one ? '' : ' · ' + ls.length + ' addresses'}</h5><div class="g">${one ? esc(one.name || s.Company || '') + ' · ' + esc(one.city || '') + ' ' + esc(one.pin || '') + ' · Order ID ' + esc((one.ids || [])[0] || '') : esc(ls.map(l => (l.ids || [])[0]).filter(Boolean).slice(0, 3).join(', ')) + (ls.length > 3 ? ' …' : '')}</div>
+      <div style="margin-top:5px">${lg === ls.length ? '<span class="ok">✓ In the Label Log (Ready for Dispatch)</span>' : `<span class="g">${lg} of ${ls.length} in the Label Log: click Save changes</span>`}${/porter|in-house|store/i.test(j.c) ? '' : ' · <span class="g">AWB: add in Assign Courier</span>'}</div></div>
+      <div><button class="pdgo ${j.kind === 'po' ? 'po' : ''}" data-pdprint="${esc(key)}" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-' + key ? '⏳ Making labels…' : `🖨 Print ${bx} label${bx > 1 ? 's' : ''} (10×15)`}</button></div></div>`; }).join('')}</div>`;
+}
+const lock0 = l => !!(l.logged || (l.awbs && Object.keys(l.awbs).length));
+function pdWire(){
+  const L = PD.lines, re = () => pdDraw();
+  $('#pdX').onclick = $('#pdClose').onclick = () => { $('#pdModal').hidden = true; };
+  $('#pdChk').onclick = e => sxCheck(PD.s['Shipment ID'], e.target);
+  $$('#pdBox [data-pdmode]').forEach(b => b.onclick = () => { if (PD.mode === b.dataset.pdmode) return; if (L.length && !confirm('Switch mode? The lines you planned so far are cleared.')) return; PD.mode = b.dataset.pdmode;
+    PD.lines = PD.mode === 'list' ? (PD.file ? PD.file.rows.map(r => Object.assign({}, r, { courier: pdDefCourier(r.pin), boxes: r.qty })) : []) : [pdFromReq(PD.s)]; if (PD.mode === 'qty' && sxMulti(PD.s)) Object.assign(PD.lines[0], { name:'', phone:'', addr:'', city:'', state:'', pin:'', courier:'Shiprocket' }); re(); });
+  $$('#pdBox [data-pdc]').forEach(x => x.onchange = () => { const l = L[+x.dataset.pdc]; l.courier = x.value; l._c = true; l.ids = []; re(); });
+  $$('#pdBox [data-pdnm]').forEach(x => x.onchange = () => { L[+x.dataset.pdnm].name = x.value.trim(); re(); });
+  $$('#pdBox [data-pdsel]').forEach(x => x.onchange = () => { x.checked ? PD.sel.add(+x.dataset.pdsel) : PD.sel.delete(+x.dataset.pdsel); re(); });
+  const all = $('#pdAll'); if (all) all.onchange = () => { L.forEach((l, i) => { if (!lock0(l)) all.checked ? PD.sel.add(i) : PD.sel.delete(i); }); re(); };
+  const sc = $('#pdSelC'); if (sc) sc.onclick = e => e.stopPropagation();
+  $$('#pdBox [data-pdbulk]').forEach(b => b.onclick = () => { const k = b.dataset.pdbulk;
+    L.forEach((l, i) => { if (lock0(l)) return; if (k === 'blr' && pdBlr(l.pin)) l.courier = 'Porter'; if (k === 'out' && !pdBlr(l.pin)) l.courier = 'Shiprocket'; if (k === 'sel' && PD.sel.has(i)) l.courier = $('#pdSelC').value; });
+    L.forEach(l => { if (!lock0(l)) l.ids = []; }); if (k === 'sel') PD.sel.clear(); re(); });
+  const q = $('#pdQ'); if (q) q.oninput = () => { PD.q = q.value; const p = q.selectionStart; re(); const n = $('#pdQ'); n.focus(); n.setSelectionRange(p, p); };
+  $$('#pdBox [data-pdq]').forEach(x => x.onchange = () => { const l = L[+x.dataset.pdq], was = +l.qty; l.qty = Math.max(1, +x.value || 1); if (pdSR(l.courier)) l.ids = []; if (!l.boxes || +l.boxes === was) l.boxes = l.qty; re(); });
+  $$('#pdBox [data-pdbx]').forEach(x => x.onchange = () => { L[+x.dataset.pdbx].boxes = Math.max(1, +x.value || 1); re(); });
+  $$('#pdBox [data-pdf]').forEach(x => x.onchange = async () => { const [i, f] = x.dataset.pdf.split('|'), l = L[+i]; l[f] = x.value.trim();
+    if (f === 'pin') { l.pin = l.pin.replace(/\D/g, ''); const P = await pdPins(), hit = P.get(l.pin); if (hit) { l.city = hit[0]; l.state = hit[1]; } if (!l._c) l.courier = pdDefCourier(l.pin); } re(); });
+  $$('#pdBox [data-pdpick]').forEach(x => x.onchange = () => { if (x.value === '') return; const r = PD.file.rows[+x.value], l = L[+x.dataset.pdpick]; Object.assign(l, { name: r.name, phone: r.phone, addr: r.addr, city: r.city, state: r.state, pin: r.pin, courier: pdDefCourier(r.pin) }); re(); });
+  $$('#pdBox [data-pdsame]').forEach(a => a.onclick = e => { e.preventDefault(); const l = L[+a.dataset.pdsame]; Object.assign(l, { name: PD.s['Sender Name'] || '', phone: PD.s['Sender Phone'] || '' }); re(); });
+  $$('#pdBox [data-pddel]').forEach(b => b.onclick = () => { L.splice(+b.dataset.pddel, 1); re(); });
+  const ad = $('#pdAdd'); if (ad) ad.onclick = () => { const left = Math.max(1, pdReq() - pdTotal()); L.push({ qty: left, boxes: left, name:'', phone:'', addr:'', city:'', state:'', pin:'', courier:'Shiprocket' }); re(); };
+  $('#pdSave').onclick = pdSave;
+  $$('#pdBox [data-pdbook]').forEach(b => b.onclick = pdBook);
+  $$('#pdBox [data-pdprint]').forEach(b => b.onclick = () => pdPrint(b.dataset.pdprint));
+}
+async function pdSave(){
+  const tok = pdTok(); if (!tok) { PD.msg = { ok:false, t:'Sign in to BoxUp first: open the Label Generator in this app, sign in, then come back.' }; pdDraw(); return; }
+  const bad = PD.lines.findIndex(l => !/^\d{6}$/.test(String(l.pin || '')) && !/store/i.test(l.courier)); if (bad >= 0) { PD.msg = { ok:false, t:`Line ${bad + 1} has no 6-digit pincode. Fix it, then save.` }; pdDraw(); return; }
+  const noAddr = PD.lines.findIndex(l => !String(l.addr || '').trim() && !/store/i.test(l.courier)); if (noAddr >= 0) { PD.msg = { ok:false, t:`Line ${noAddr + 1} has no address.` }; pdDraw(); return; }
+  PD.busy = 'save'; PD.msg = null; pdDraw();
+  let j; try { j = await post({ op:'planSave', tok, id: PD.s['Shipment ID'], plan: { mode: PD.mode, company: PD.s.Company, base: PD.base, lines: PD.lines, srLabel: PD.srLabel } }); } catch (e) { j = { ok:false, error:'No answer from the BoxUp server' }; }
+  PD.busy = '';
+  if (!j.ok) PD.msg = { ok:false, t: esc(j.error || 'Could not save') };
+  else { PD.lines = j.plan.lines; PD.s.Plan = JSON.stringify(j.plan); PD.msg = { ok:true, t: `Plan saved · Order IDs given${j.logged ? ' · ' + j.logged + ' line' + (j.logged > 1 ? 's' : '') + ' put in the Label Log' : ''}.` }; }
+  pdDraw();
+}
+async function pdSaveQuiet(){ try { const j = await post({ op:'planSave', tok: pdTok(), id: PD.s['Shipment ID'], plan: { mode: PD.mode, company: PD.s.Company, base: PD.base, lines: PD.lines, srLabel: PD.srLabel } }); if (j.ok) { PD.lines = j.plan.lines; PD.s.Plan = JSON.stringify(j.plan); } } catch (e) {} }
+async function pdBook(){
+  const tok = pdTok(); if (!tok) { PD.msg = { ok:false, t:'Sign in to BoxUp first.' }; pdDraw(); return; }
+  const todo = []; PD.lines.forEach((l, i) => { if (!pdSR(l.courier)) return; (l.ids || []).forEach(id => { if (!(l.awbs || {})[id]) todo.push({ i, id }); }); });
+  if (!todo.length) return;
+  PD.busy = 'book'; PD.lastErr = ''; pdDraw();
+  const pins = [...new Set(todo.map(t => PD.lines[t.i].pin))], best = {}; let est = 0;
+  for (const p of pins) { let r; try { r = await pdA({ action:'srrates', tok, pin: p, kg: 2, l: 28, b: 28, h: 12 }); } catch (e) { r = { ok:false, error:'No answer' }; }
+    if (!r.ok || !r.list || !r.list.length) { PD.busy = ''; PD.lastErr = `Pincode ${p}: ${r.error || 'no courier'}`; pdDraw(); return; }
+    const sf = r.list.filter(c => c.surface), pool = sf.length ? sf : r.list; const c = pool.slice().sort((a, b) => a.rate - b.rate)[0]; best[p] = c; }
+  todo.forEach(t => { est += best[PD.lines[t.i].pin].rate || 0; });
+  const names = [...new Set(Object.values(best).map(c => c.name))].join(', ');
+  if (!confirm(`Book ${todo.length} order${todo.length > 1 ? 's' : ''} on Shiprocket?\n\nCompany: ${PD.s.Company}\nCourier: ${names} (best rate)\nAbout ₹${Math.round(est).toLocaleString('en-IN')} in all\nOrder IDs: ${todo[0].id}${todo.length > 1 ? ' to ' + todo[todo.length - 1].id : ''}\n\nShiprocket charges your Shiprocket wallet when each AWB is assigned.`)) { PD.busy = ''; pdDraw(); return; }
+  const e4 = (String(PD.s.Estimate || '').match(/\d+/) || [''])[0].slice(-4);
+  for (let a = 0; a < todo.length; a += 8) {
+    const part = todo.slice(a, a + 8), orders = part.map(t => { const l = PD.lines[t.i]; return { id: t.id, name: l.name || PD.s.Company || 'The Manager', mobile: String(l.phone || PD.s['Sender Phone'] || '').replace(/\D/g, '').slice(-10), addr: l.addr, landmark: l.landmark || '', email:'', pin: l.pin, city: l.city, state: l.state, kg: 2, l: 28, b: 28, h: 12, courier: best[l.pin].id }; });
+    let j; try { j = await pdA({ action:'srbook', tok, company: PD.s.Company, est: e4, sku: String(PD.s.Company || 'BOXU').replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase(), product: PD.s.Product || 'Gift Hamper', price: 1000, qty: 1, pay:'Prepaid', country:'India', pickup:'warehouse', file: PD.s['Shipment ID'] + ' plan', orders }); } catch (e) { j = { ok:false, error:'No answer from the BoxUp server. Orders already booked are not booked twice.' }; }
+    if (!j.ok) { PD.lastErr = j.error || 'Booking failed'; break; }
+    (j.results || []).forEach(x => { const t = part.find(y => y.id === x.id); if (!t) return; const l = PD.lines[t.i]; if (x.ok) { l.awbs = l.awbs || {}; l.awbs[x.id] = { awb: x.awb, courier: x.courier }; } else PD.lastErr = x.id + ': ' + (x.error || 'not booked'); });
+    if (j.label) PD.srLabel[a] = j.label;
+    pdDraw();
+  }
+  PD.busy = ''; await pdSaveQuiet(); pdDraw();
+}
+/* labels: the Label Generator runs hidden inside this page, so the labels look exactly like the ones it prints */
+function pdLG(){
+  if (PD.lg) return PD.lg;
+  PD.lg = new Promise((ok, no) => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-3000px;top:0;width:1200px;height:900px;border:0;visibility:hidden'; f.src = SX_LG + '?embed=plan';
+    let n = 0; const tick = () => { try { const w = f.contentWindow; if (w && w.buildLabelsPdf && w.labelEntries && w.html2canvas && w.jspdf && w.JsBarcode) return ok(w); } catch (e) { return no(new Error('Label Generator could not be opened here')); } if (++n > 120) return no(new Error('Label Generator did not load')); setTimeout(tick, 250); };
+    f.onload = tick; document.body.appendChild(f); });
+  PD.lg.catch(() => { PD.lg = null; });
+  return PD.lg;
+}
+function pdV(l, id, boxes, extra){ const s = PD.s, per = Math.max(1, Math.round((+l.qty || 1) / boxes));
+  return Object.assign({ name: l.name || s.Company || 'The Manager', company: s.Company || '', sender: s.Company || '', address: l.addr || '', pincode: l.pin || '', city: l.city || '', state: l.state || '', phone: String(l.phone || s['Sender Phone'] || '').replace(/\D/g, '').slice(-10), phoneDial:'91', shiptype:'Forward',
+    mode: /porter|in-house|store/i.test(l.courier) ? 'Local' : 'Surface Shipping', courier: l.courier, trackid:'', tracklink:'', totalpkg: boxes, orderid: id, est: s.Estimate || '', jc: s.JC || '', hqty: +l.qty || boxes,
+    boxes: [{ t:'10×10 · ' + per, l: 29.5, b: 29, h: 12.4, n: boxes, q: per }], shipDate: new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) }, extra || {}); }
+async function pdPrint(which){
+  PD.busy = 'print-' + which; pdDraw();
+  try {
+    const w = await pdLG(); let entries = [], name;
+    if (w.document.documentElement.classList.contains('au-locked')) throw new Error('Sign in to BoxUp in the Label Generator first (your account must be active), then try again.');
+    if (which === 'sr') { PD.lines.forEach(l => { if (!pdSR(l.courier)) return; Object.entries(l.awbs || {}).forEach(([id, a]) => { const v = pdV(l, id, 1, { courier: a.courier || 'Shiprocket', trackid: a.awb, tracklink: 'https://shiprocket.co/tracking/' + a.awb, hqty: 1, boxes: [{ t:'10×10 · 1', l: 29.5, b: 29, h: 12.4, n: 1, q: 1 }] }); entries = entries.concat(w.labelEntries(v)); }); }); name = PD.s['Shipment ID'] + ' Shiprocket labels'; }
+    else { const c = String(which).replace(/^c:/, ''), ls = PD.lines.filter(l => !pdSR(l.courier) && l.courier === c && l.ids && l.ids.length);
+      ls.forEach(l => { entries = entries.concat(w.labelEntries(pdV(l, l.ids[0], +l.boxes || +l.qty || 1))); });
+      name = ls.length === 1 ? ls[0].ids[0] + ' ' + (ls[0].name || PD.s.Company || '') : PD.s['Shipment ID'] + ' ' + c + ' labels'; }
+    if (!entries.length) throw new Error('Nothing to print');
+    const pdf = await w.buildLabelsPdf(entries, (n, t) => { const b = [...document.querySelectorAll('[data-pdprint]')].find(x => x.dataset.pdprint === which); if (b) b.textContent = `⏳ Making labels ${n} / ${t}…`; });
+    const fn = name.replace(/[^a-zA-Z0-9 \-]/g, '').trim() + '.pdf';
+    try { pdf.autoPrint(); const url = pdf.output('bloburl'), pf = document.createElement('iframe'); pf.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0'; pf.src = url; document.body.appendChild(pf); pf.onload = () => { try { pf.contentWindow.focus(); pf.contentWindow.print(); } catch (e) { pdf.save(fn); } setTimeout(() => pf.remove(), 60000); }; }
+    catch (e) { pdf.save(fn); }
+    PD.msg = { ok:true, t: `${entries.length} label${entries.length > 1 ? 's' : ''} ready · print window opened (if it did not, <a href="#" id="pdDl">download the PDF</a>).` }; PD._pdf = { pdf, fn };
+  } catch (e) { PD.msg = { ok:false, t: esc(e.message || 'Could not make labels') }; }
+  PD.busy = ''; pdDraw(); const dl = $('#pdDl'); if (dl) dl.onclick = ev => { ev.preventDefault(); PD._pdf.pdf.save(PD._pdf.fn); };
+}
+</script>
 </body></html>
