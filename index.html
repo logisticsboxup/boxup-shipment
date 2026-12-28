@@ -108,6 +108,16 @@ table{width:100%;border-collapse:collapse}th{background:#f8f9fb;text-align:left;
 .sxcf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.sxcf b{color:#15803d}
 .sxgo{border:0;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;color:#fff;background:var(--navy)}.sxgo.sr{background:#7346f5}.sxgo+.sxgo{margin-left:6px}
 .sxempty{padding:26px;text-align:center;color:var(--mut)}
+.sxck.sxmn{color:#7a4b00;border-color:#c98a1a}.sxck.sxun{color:#666;border-color:#bbb}
+.sxmnl{display:block;font-size:11.5px;color:#6b716c;margin-top:3px;white-space:normal;max-width:240px;line-height:1.35}
+.mnh{background:#7a4b00;color:#fff;margin:-18px -22px 12px;padding:14px 22px;border-radius:16px 16px 0 0}.mnh b{font-size:17px}.mnh div{font-size:12px;opacity:.85;margin-top:2px}
+.mng{color:#6b716c;font-size:13px;margin:0 0 6px}.mnl{display:block;color:#6b716c;font-size:13px;margin:10px 0 4px}
+#sxBox input#mnNote,#sxBox input#mnPod,#sxBox input#mnAt{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;padding:9px 10px;font:inherit;font-size:14px}
+.mnseg{display:flex;gap:6px;flex-wrap:wrap}.mnseg button{border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}.mnseg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mn2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mnq{display:flex;align-items:center;gap:6px}.mnq input{width:90px;border:1px solid #ddd;border-radius:8px;padding:9px 10px;font:inherit;font-size:14px}
+.mnf{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #eee}.mnerr{flex:1;color:#b3261e;font-size:13px}
+.mngo{border:0;border-radius:9px;padding:9px 14px;font-weight:800;font-size:13.5px;color:#fff;background:#7a4b00;cursor:pointer}.mngo:disabled{opacity:.6}
+.sxsec{display:flex;justify-content:space-between;align-items:center}.sxcp{min-width:34px;height:34px;border:1.5px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-size:16px;font-weight:700;cursor:pointer;padding:0 8px;line-height:1}.sxcp.ok{background:#e3f4e8;border-color:#1e7b3c;color:#1e7b3c;font-size:13px}.sxcp.bad{border-color:#b3261e;color:#b3261e;font-size:13px}
 .sxm{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:9000;display:flex;align-items:center;justify-content:center}.sxm[hidden]{display:none}
 .sxbox{background:#fff;border-radius:16px;padding:18px 22px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
 .sxbox.wide{width:min(900px,96vw)}.sxx{position:absolute;right:14px;top:12px;border:0;background:#f1efe8;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
@@ -1976,12 +1986,16 @@ function sxGroups(){
   return { L, F: { pending: s => sxOpen(s) && !up(s) && s.Status !== 'Partial', upcoming: s => sxOpen(s) && up(s), partial: s => s.Status === 'Partial', done: s => !sxOpen(s), all: () => true } };
 }
 function sxChip(s){ const tot = Math.max(1, +s.Qty || 1), d = +s.Dispatched || 0;
+  const mn = sxMan(s);
+  if (mn) { const line = `<span class="sxmnl">${esc(mn.how)}${mn.qty < tot && !sxOpen(s) ? '' : ''} · ${esc(mn.qty)} by ${esc(mn.by || '')} · ${esc(String(mn.at || '').replace(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d).*/, '$3-$2-$1 $4'))}${mn.note ? '<br>"' + esc(mn.note) + '"' : ''}</span>`;
+    return (sxOpen(s) ? `<span class="sxst sx-pa">Partial ${d} / ${tot}</span>` : `<span class="sxst sx-dn">✓ Done (manual) ${d} / ${tot}</span>`) + line; }
   if (!sxOpen(s)) return `<span class="sxst sx-dn">${esc(s.Status)} ${d} / ${tot}</span>`;
   if (s.Status === 'Partial') return `<span class="sxst sx-pa">Partial ${d} / ${tot}</span>`;
   if (s.Status === 'Pending') return `<span class="sxst sx-pe">Pending ${d} / ${tot}</span>`;
   const T = new Date(); T.setHours(0,0,0,0); const dd = sxDay(s['Delivery Date']);
   return dd && dd > T ? `<span class="sxst sx-up">Upcoming · ${d} / ${tot}</span>` : `<span class="sxst sx-pl">Planned ${d} / ${tot}</span>`; }
 const sxMulti = s => s.Mode === 'multiple';
+const sxMan = s => { try { return (JSON.parse(s.Plan || '{}') || {}).manual || null; } catch (e) { return null; } };
 function sxDraw(){
   const { L, F } = sxGroups(), open = L.filter(sxOpen).length;
   const nv = document.getElementById('sxNav'); nv.hidden = !open; nv.textContent = open;
@@ -2004,11 +2018,49 @@ function sxRows(){
       <td><b>${esc(s.Service) || '—'}</b><span class="g">${esc(s.Type || '')}</span></td>
       <td>${esc(String(s['Delivery Date'] || '').split(',')[0]) || '—'}<span class="g">${esc(String(s['Delivery Date'] || '').split(',')[1] || '')}</span></td>
       <td>${esc(s['Sales Person']) || '—'}</td><td>${esc(s.Qty || 1)}</td><td>${sxChip(s)}</td>
-      <td style="white-space:nowrap">${sxOpen(s) ? `<button class="sxgo" data-sxplan="${id}">📋 Plan dispatch →</button>` : ''}<button class="sxck" data-sxck="${id}">⟳ Check status</button></td></tr>`; }).join('')
+      <td style="white-space:nowrap">${sxOpen(s) ? `<button class="sxgo" data-sxplan="${id}">📋 Plan dispatch →</button>` : ''}<button class="sxck" data-sxck="${id}">⟳ Check status</button>${sxMan(s) ? `<button class="sxck sxun" data-sxundo="${id}">↺ Undo manual</button>` : sxOpen(s) ? `<button class="sxck sxmn" data-sxman="${id}">✓ Processed manually</button>` : ''}</td></tr>`; }).join('')
     : `<tr><td colspan="9" class="sxempty">Nothing here. New shipments from Create Shipment show up here.</td></tr>`;
-  $$('#sxBody [data-sx]').forEach(tr => tr.onclick = e => { if (e.target.closest('[data-sxplan],[data-sxck]')) return; sxView(tr.dataset.sx); });
+  $$('#sxBody [data-sx]').forEach(tr => tr.onclick = e => { if (e.target.closest('[data-sxplan],[data-sxck],[data-sxman],[data-sxundo]')) return; sxView(tr.dataset.sx); });
   $$('#sxBody [data-sxplan]').forEach(b => b.onclick = e => { e.stopPropagation(); pdOpen(b.dataset.sxplan); });
   $$('#sxBody [data-sxck]').forEach(b => b.onclick = e => { e.stopPropagation(); sxCheck(b.dataset.sxck, b); });
+  $$('#sxBody [data-sxman]').forEach(b => b.onclick = e => { e.stopPropagation(); sxManual(b.dataset.sxman); });
+  $$('#sxBody [data-sxundo]').forEach(b => b.onclick = e => { e.stopPropagation(); sxManual(b.dataset.sxundo, true); });
+}
+/* ✓ Processed manually: a request sent without labels / gate (own van, hand delivery, client pickup). Nothing is booked. */
+function sxManual(id, undo){
+  const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return;
+  const tot = Math.max(1, +s.Qty || 1), mn = sxMan(s), M = $('#sxModal'), B = $('#sxBox'); B.className = 'sxbox';
+  const now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  const head = `<button class="sxx" id="sxX" title="Close">✕</button><div class="mnh"><b>${undo ? '↺ Undo processed manually' : '✓ Mark as processed manually'}</b><div>${esc(s.JC || '')} · ${esc(s.Estimate || '')} · ${esc(sxMulti(s) ? 'Multiple Point' : s.Receiver || '')} · ${esc(s.Company || '')} · ${tot} box${tot > 1 ? 'es' : ''}</div></div>`;
+  B.innerHTML = undo
+    ? head + `<p class="mng">This was marked <b>${esc(mn && mn.how || '')}</b>, ${esc(mn && mn.qty || '')} of ${tot}, by ${esc(mn && mn.by || '')}. Undo puts the request back to how the Label Log shows it.</p><div class="mnf"><span class="mnerr" id="mnErr"></span><button class="sxck" id="mnC">Cancel</button><button class="mngo" id="mnOk">↺ Undo manual</button></div>`
+    : head + `<p class="mng">For requests sent without the Label Generator / gate (own van, hand delivery, client pickup). Nothing is booked.</p>
+      <label class="mnl">How was it sent?</label><div class="mnseg" id="mnHow">${['🚐 In-House van','🤝 Hand delivered','🏢 Client picked up','Other'].map((x, i) => `<button type="button" class="${i ? '' : 'on'}" data-v="${x.replace(/^\S+\s/, '')}">${x}</button>`).join('')}</div>
+      <div class="mn2"><div><label class="mnl">Quantity done</label><div class="mnq"><input id="mnQty" type="number" min="1" max="${tot}" value="${tot}"> <span>of ${tot}</span></div></div>
+        <div><label class="mnl">Date and time</label><input id="mnAt" type="datetime-local" value="${now}"></div></div>
+      <label class="mnl">Note (driver, received by, any detail)</label><input id="mnNote" placeholder="e.g. Delivered by our van, Ramesh">
+      <label class="mnl">Proof (optional): photo / POD link</label><input id="mnPod" placeholder="Paste a Drive / WhatsApp photo link">
+      <div class="mng" id="mnHint" style="margin-top:8px"></div>
+      <div class="mnf"><span class="mnerr" id="mnErr"></span><button class="sxck" id="mnC">Cancel</button><button class="mngo" id="mnOk">✓ Mark processed</button></div>`;
+  M.hidden = false;
+  const close = () => { M.hidden = true; };
+  $('#sxX').onclick = close; $('#mnC').onclick = close;
+  if (!undo) {
+    $$('#mnHow button').forEach(b => b.onclick = () => { $$('#mnHow button').forEach(x => x.classList.toggle('on', x === b)); });
+    const hint = () => { const q = Math.max(1, Math.min(tot, +$('#mnQty').value || tot)); $('#mnHint').textContent = q < tot ? `Less than all: it becomes Partial (${q} / ${tot}).` : `It becomes Done (manual) ${tot} / ${tot} and moves to the Done tab.`; };
+    $('#mnQty').oninput = hint; hint();
+  }
+  $('#mnOk').onclick = async () => {
+    const tok = pdTok(); if (!tok) { $('#mnErr').textContent = 'Sign in to BoxUp (Label Generator) first.'; return; }
+    const btn = $('#mnOk'), t0 = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Saving…'; $('#mnErr').textContent = '';
+    const body = undo ? { op:'manual', tok, id, undo:true } : { op:'manual', tok, id, how: ($('#mnHow .on') || {}).dataset ? $('#mnHow .on').dataset.v : 'In-House van', qty: +$('#mnQty').value || tot,
+      at: $('#mnAt').value ? new Date($('#mnAt').value).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true }) : '', note: $('#mnNote').value.trim(), pod: $('#mnPod').value.trim() };
+    let r; try { r = await post(body); } catch (e) { r = { ok:false, error:'No answer from the BoxUp server' }; }
+    btn.disabled = false; btn.textContent = t0;
+    if (!r || !r.ok) { $('#mnErr').textContent = '⚠ ' + ((r && r.error) || 'Could not save') + (/unknown op/i.test((r && r.error) || '') ? ' (the server needs a new Deploy)' : ''); return; }
+    s.Status = r.status; s.Dispatched = String(r.dispatched); s.Plan = JSON.stringify(r.plan || {});
+    close(); sxDraw(); toast(undo ? '↺ ' + id + ' back to ' + r.status + ' ' + r.dispatched + ' / ' + r.total : '✓ ' + id + ' → ' + (r.status === 'Dispatched' ? 'Done (manual)' : r.status) + ' ' + r.dispatched + ' / ' + r.total);
+  };
 }
 /* ⟳ Check status: every order of the request (last 4 digits of each Estimate no.) with qty, labels and a full check */
 async function sxCheck(id, btn){
@@ -2083,6 +2135,15 @@ function sxView(id){
     + (/^http/.test(s['Address File'] || '') ? `<div class="sxsm"><a href="${esc(s['Address File'])}" target="_blank" rel="noopener">📄 Open address file</a></div>` : '');
   $('#sxBox').className = 'sxbox' + (m ? ' wide' : ''); $('#sxBox').innerHTML = head + body; $('#sxModal').hidden = false;
   $('#sxX').onclick = () => { $('#sxModal').hidden = true; }; $$('#sxBox [data-sxplan2]').forEach(b => b.onclick = () => { $('#sxModal').hidden = true; pdOpen(b.dataset.sxplan2); });
+  /* ⧉ copy: each section (Ship to, Shipment, Company & sender) as "label: value" lines */
+  $$('#sxBox .sxsec').forEach(sec => { const kvb = sec.nextElementSibling; if (!kvb || !kvb.classList.contains('sxkv')) return;
+    const b = document.createElement('button'); b.className = 'sxcp'; b.type = 'button'; b.title = 'Copy ' + sec.textContent; b.textContent = '⧉'; sec.appendChild(b);
+    b.onclick = async () => { const kids = [...kvb.children], L = [];
+      if (/shipment/i.test(sec.firstChild.textContent)) L.push([s.JC, s.Estimate, s['Shipment ID']].filter(Boolean).join(' · '));
+      for (let i = 0; i + 1 < kids.length; i += 2) L.push(kids[i].textContent.trim() + ': ' + kids[i + 1].textContent.trim());
+      const txt = L.join('\n'); let ok = false;
+      try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+      b.textContent = ok ? '✓ Copied' : '⚠ Not copied'; b.classList.add(ok ? 'ok' : 'bad'); setTimeout(() => { b.textContent = '⧉'; b.classList.remove('ok', 'bad'); }, 2000); }; });
 }
 document.getElementById('sxModal').addEventListener('click', e => { if (e.target.id === 'sxModal') e.target.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sxModal').hidden) $('#sxModal').hidden = true; });
