@@ -115,10 +115,21 @@ table{width:100%;border-collapse:collapse}th{background:#f8f9fb;text-align:left;
 #sxBox input#mnNote,#sxBox input#mnPod,#sxBox input#mnAt{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;padding:9px 10px;font:inherit;font-size:14px}
 .mnseg{display:flex;gap:6px;flex-wrap:wrap}.mnseg button{border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}.mnseg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .mn2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mnq{display:flex;align-items:center;gap:6px}.mnq input{width:90px;border:1px solid #ddd;border-radius:8px;padding:9px 10px;font:inherit;font-size:14px}
+.mndt{width:100%;border:1.5px solid var(--navy);border-radius:9px;padding:9px 10px;background:#fff;font:inherit;font-weight:700;font-size:14px;text-align:left;cursor:pointer}
+.dtp{border:1px solid #e3e0d6;border-radius:12px;padding:12px;margin-top:8px;background:#fff;box-shadow:0 8px 24px #0002}
+.dtp2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.dtph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dtph button{border:1px solid #ddd;background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px}
+.dtpg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.dtpg i{font-style:normal;font-size:11.5px;color:#6b716c;padding:3px 0}.dtpg button{border:0;background:none;border-radius:8px;padding:6px 0;font:inherit;font-weight:600;cursor:pointer}.dtpg button:hover{background:#f2efe6}.dtpg .on{background:var(--navy)!important;color:#fff}.dtpg .td{outline:1.5px solid #c9a24a}
+.dtpq{display:flex;gap:6px;margin-top:8px}.dtpq button{flex:1;border:1px solid #ddd;background:#fff;border-radius:8px;padding:6px 0;font:inherit;font-size:12.5px;cursor:pointer}
+.dtpt{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--navy);color:#fff;border-radius:10px;padding:6px;font-size:24px;font-weight:800}.dtpt>button{border:0;background:none;color:#fff;font:inherit;border-radius:7px;padding:0 6px;cursor:pointer}.dtpt>button.on{background:#c9a24a;color:#123d2a}
+.dtpt span{display:flex;flex-direction:column;gap:3px;margin-left:8px}.dtpt span button{border:1px solid #ffffff66;background:none;color:#fff;border-radius:6px;font-size:11px;font-weight:800;padding:1px 8px;cursor:pointer}.dtpt span button.on{background:#fff;color:#123d2a}
+.dtpc{width:100%;max-width:230px;display:block;margin:6px auto 0;touch-action:none;cursor:pointer;user-select:none}
+.dtpf{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .mnup{display:block;border:1.5px dashed #c98a1a;border-radius:9px;padding:11px;text-align:center;color:#7a4b00;font-weight:700;cursor:pointer;background:#fffaf0}.mnup:hover{background:#fff3d6}.mnfl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mnfl span{background:#f6f4ee;border-radius:6px;padding:3px 8px;font-size:12px}.sxmnl a{color:#1d4ea0;font-weight:700;text-decoration:none}
 .mnf{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #eee}.mnerr{flex:1;color:#b3261e;font-size:13px}
 .mngo{border:0;border-radius:9px;padding:9px 14px;font-weight:800;font-size:13.5px;color:#fff;background:#7a4b00;cursor:pointer}.mngo:disabled{opacity:.6}
 .sxsec{display:flex;justify-content:space-between;align-items:center}.sxcp{min-width:34px;height:34px;border:1.5px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-size:16px;font-weight:700;cursor:pointer;padding:0 8px;line-height:1}.sxcp.ok{background:#e3f4e8;border-color:#1e7b3c;color:#1e7b3c;font-size:13px}.sxcp.bad{border-color:#b3261e;color:#b3261e;font-size:13px}
+.rqq{display:flex;gap:10px;align-items:center}.rqq input{width:90px}.rqpart{background:#fff7e3;border:1px dashed #d1a640;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:12.5px}.rqmail{font-size:12px;color:#1e7b3c;background:#e3f4e8;border-radius:8px;padding:6px 8px;margin-top:8px}
 .sxm{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:9000;display:flex;align-items:center;justify-content:center}.sxm[hidden]{display:none}
 .sxbox{background:#fff;border-radius:16px;padding:18px 22px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
 .sxbox.wide{width:min(900px,96vw)}.sxx{position:absolute;right:14px;top:12px;border:0;background:#f1efe8;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
@@ -1472,7 +1483,10 @@ select.pdc{border:1.5px solid #cdd8cf;border-radius:8px;padding:5px 7px;font-wei
           <b>New JC request</b>
           <label>Job Card No.</label><div class="jcin"><span>JC</span><input id="rqJc" inputmode="numeric" maxlength="4" placeholder="4 digits"></div>
           <label>Status</label><div class="rad"><label><input type="radio" name="rqSt" value="started" checked> Started</label><label><input type="radio" name="rqSt" value="ready"> Ready</label></div>
+          <label>Quantity</label><div class="rqq"><input id="rqQty" type="number" min="1" placeholder="Qty"><div class="rad"><label><input type="radio" name="rqQt" value="full" checked> Full</label><label><input type="radio" name="rqQt" value="partial"> Partial</label></div></div>
+          <div class="rqpart" id="rqPart" hidden>Partial: how many are ready now?<div class="rqq"><input id="rqReady" type="number" min="1" placeholder="Ready"><span id="rqLater" class="g"></span></div></div>
           <label>Sales Person Name <i>(optional)</i></label><select id="rqWhoN"><option value="">— Any sales person —</option></select>
+          <div class="rqmail" id="rqMail"></div>
           <div class="err" id="rqErr"></div>
           <div class="act"><button class="btn teal" id="rqOk">Add</button><button class="btn" id="rqNo">Cancel</button></div>
         </div>
@@ -1905,7 +1919,7 @@ const pDate = v => { // "16-Dec-2026", "16-Dec-2026 10:15", "16 Dec 2026, 02:30 
 };
 const ME = localStorage.getItem('shpMe') || '';
 function mapReq(r){ const st = { 'Started':'started', 'Ready':'ready', 'Shipment Created':'created', 'Cancelled':'cancel' }[r.Status] || 'started';
-  return { id:r['Request ID'], jc:r.JC, st, who:r['Sales Person'], at:r['Added At'], by:r['Added By'], cxBy:r['Cancelled By'], cxAt:r['Cancelled At'], cxWhy:r['Cancel Reason'], ship:r['Shipment ID'], doneAt:r['Created At'] }; }
+  return { id:r['Request ID'], jc:r.JC, st, who:r['Sales Person'], at:r['Added At'], by:r['Added By'], cxBy:r['Cancelled By'], cxAt:r['Cancelled At'], cxWhy:r['Cancel Reason'], ship:r['Shipment ID'], doneAt:r['Created At'], qty:r.Qty, qt:r['Qty Type'], rq:r['Ready Qty'], mailed:r.Mailed }; }
 function buildOrders(sales, ships){
   const H = sales.headers || [], ix = n => H.indexOf(n), g = (row, n) => { const i = ix(n); return i < 0 ? '' : String(row[i] == null ? '' : row[i]).trim(); };
   const shipByOrder = {};
@@ -2027,6 +2041,51 @@ function sxRows(){
   $$('#sxBody [data-sxman]').forEach(b => b.onclick = e => { e.stopPropagation(); sxManual(b.dataset.sxman); });
   $$('#sxBody [data-sxundo]').forEach(b => b.onclick = e => { e.stopPropagation(); sxManual(b.dataset.sxundo, true); });
 }
+/* Date + time picker: calendar on the left, analog clock on the right (tap the hour, then the minute; drag works too) */
+const DTP = { d: new Date(), vm: null, stage: 'h' };
+function dtpLabel(){ const d = DTP.d; return '📅 ' + d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) + ' · 🕘 ' + d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true }); }
+function dtpInit(btn, box){
+  DTP.d = new Date(); DTP.d.setSeconds(0, 0); DTP.stage = 'h'; DTP.vm = new Date(DTP.d.getFullYear(), DTP.d.getMonth(), 1);
+  btn.textContent = dtpLabel();
+  btn.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { DTP.stage = 'h'; DTP.vm = new Date(DTP.d.getFullYear(), DTP.d.getMonth(), 1); dtpDraw(box, btn); } };
+}
+function dtpDraw(box, btn){
+  const d = DTP.d, vm = DTP.vm, z = n => String(n).padStart(2, '0'), today = new Date();
+  const first = (new Date(vm.getFullYear(), vm.getMonth(), 1).getDay() + 6) % 7, nd = new Date(vm.getFullYear(), vm.getMonth() + 1, 0).getDate();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<span></span>';
+  for (let n = 1; n <= nd; n++) { const sel = d.getFullYear() === vm.getFullYear() && d.getMonth() === vm.getMonth() && d.getDate() === n, td = today.getFullYear() === vm.getFullYear() && today.getMonth() === vm.getMonth() && today.getDate() === n;
+    cells += `<button type="button" data-dd="${n}" class="${sel ? 'on' : ''}${td ? ' td' : ''}">${n}</button>`; }
+  const h12 = d.getHours() % 12 || 12, pm = d.getHours() >= 12, isH = DTP.stage === 'h';
+  const val = isH ? h12 % 12 : Math.round(d.getMinutes() / 5) % 12, exactM = d.getMinutes();
+  let dial = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, x = 140 + 105 * Math.sin(a), y = 140 - 105 * Math.cos(a), lab = isH ? (i || 12) : z(i * 5);
+    const on = isH ? i === val : (exactM % 5 === 0 && i === exactM / 5);
+    dial += `<text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}"${on ? ' fill="#fff"' : ''}>${lab}</text>`; }
+  const ang = isH ? (h12 % 12) * Math.PI / 6 : exactM * Math.PI / 30, hx = 140 + 105 * Math.sin(ang), hy = 140 - 105 * Math.cos(ang);
+  box.innerHTML = `<div class="dtp2"><div><div class="dtph"><button type="button" data-dm="-1">‹</button><b>${vm.toLocaleDateString('en-GB', { month:'long', year:'numeric' })}</b><button type="button" data-dm="1">›</button></div>
+    <div class="dtpg"><i>Mo</i><i>Tu</i><i>We</i><i>Th</i><i>Fr</i><i>Sa</i><i>Su</i>${cells}</div>
+    <div class="dtpq"><button type="button" data-dq="-1">Yesterday</button><button type="button" data-dq="0">Today</button></div></div>
+    <div><div class="dtpt"><button type="button" data-ds="h" class="${isH ? 'on' : ''}">${z(h12)}</button>:<button type="button" data-ds="m" class="${isH ? '' : 'on'}">${z(exactM)}</button><span><button type="button" data-ap="am" class="${pm ? '' : 'on'}">AM</button><button type="button" data-ap="pm" class="${pm ? 'on' : ''}">PM</button></span></div>
+    <svg viewBox="0 0 280 280" class="dtpc" id="dtpC"><circle cx="140" cy="140" r="132" fill="#f2efe6"/><line x1="140" y1="140" x2="${(140 + 86 * Math.sin(ang)).toFixed(0)}" y2="${(140 - 86 * Math.cos(ang)).toFixed(0)}" stroke="#123d2a" stroke-width="3"/><circle cx="${hx.toFixed(0)}" cy="${hy.toFixed(0)}" r="19" fill="#123d2a"/><circle cx="140" cy="140" r="5" fill="#123d2a"/>
+    <g font-size="15" font-weight="700" text-anchor="middle" style="pointer-events:none">${dial}${!isH && exactM % 5 ? `<text x="${hx.toFixed(0)}" y="${(hy + 5).toFixed(0)}" fill="#fff" font-size="13">${z(exactM)}</text>` : ''}</g></svg>
+    <div class="g" style="text-align:center;font-size:12px">${isH ? 'Tap the hour' : 'Tap or drag the minute'}</div></div></div>
+    <div class="dtpf"><button type="button" class="sxck" data-dn="1">Now</button><button type="button" class="mngo" data-dok="1">✓ Done</button></div>`;
+  const re = () => { btn.textContent = dtpLabel(); dtpDraw(box, btn); };
+  box.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => { DTP.vm = new Date(vm.getFullYear(), vm.getMonth() + +b.dataset.dm, 1); re(); });
+  box.querySelectorAll('[data-dd]').forEach(b => b.onclick = () => { d.setFullYear(vm.getFullYear(), vm.getMonth(), +b.dataset.dd); re(); });
+  box.querySelectorAll('[data-dq]').forEach(b => b.onclick = () => { const t = new Date(); t.setDate(t.getDate() + +b.dataset.dq); d.setFullYear(t.getFullYear(), t.getMonth(), t.getDate()); DTP.vm = new Date(t.getFullYear(), t.getMonth(), 1); re(); });
+  box.querySelectorAll('[data-ds]').forEach(b => b.onclick = () => { DTP.stage = b.dataset.ds; re(); });
+  box.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { const h = d.getHours(); if (b.dataset.ap === 'pm' && h < 12) d.setHours(h + 12); if (b.dataset.ap === 'am' && h >= 12) d.setHours(h - 12); re(); });
+  box.querySelector('[data-dn]').onclick = () => { const t = new Date(); t.setSeconds(0, 0); DTP.d = t; DTP.vm = new Date(t.getFullYear(), t.getMonth(), 1); re(); };
+  box.querySelector('[data-dok]').onclick = () => { btn.textContent = dtpLabel(); box.hidden = true; };
+  const svg = box.querySelector('#dtpC'); let down = false;
+  const angOf = e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; let a = Math.atan2(x, -y); if (a < 0) a += 2 * Math.PI; return a; };
+  const setMin = e => { d.setMinutes(Math.round(angOf(e) / (Math.PI / 30)) % 60); btn.textContent = dtpLabel(); const t = box.querySelector('[data-ds="m"]'); if (t) t.textContent = String(d.getMinutes()).padStart(2, '0'); };
+  svg.onpointerdown = e => { e.preventDefault();
+    if (DTP.stage === 'h') { const h = Math.round(angOf(e) / (Math.PI / 6)) % 12; d.setHours(h + (d.getHours() >= 12 ? 12 : 0)); DTP.stage = 'm'; re(); return; }   // hour picked: go to minutes
+    down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} setMin(e); };
+  svg.onpointermove = e => { if (down) setMin(e); };
+  svg.onpointerup = svg.onpointercancel = () => { if (!down) return; down = false; re(); };
+}
 /* POD file -> {data(base64), mime, name}; photos are shrunk to 1600 px JPEG so the upload stays small */
 function mnPodData(f){ return new Promise((ok, bad) => { const rd = new FileReader(); rd.onerror = bad;
   if (!/^image\//.test(f.type)) { rd.onload = () => ok({ data: String(rd.result).split(',')[1], mime: f.type || 'application/pdf', name: f.name }); rd.readAsDataURL(f); return; }
@@ -2042,7 +2101,7 @@ function sxManual(id, undo){
     : head + `<p class="mng">For requests sent without the Label Generator / gate (own van, hand delivery, client pickup). Nothing is booked.</p>
       <label class="mnl">How was it sent?</label><div class="mnseg" id="mnHow">${['🚐 In-House van','🤝 Hand delivered','🏢 Client picked up','Other'].map((x, i) => `<button type="button" class="${i ? '' : 'on'}" data-v="${x.replace(/^\S+\s/, '')}">${x}</button>`).join('')}</div>
       <div class="mn2"><div><label class="mnl">Quantity done</label><div class="mnq"><input id="mnQty" type="number" min="1" max="${tot}" value="${tot}"> <span>of ${tot}</span></div></div>
-        <div><label class="mnl">Date and time</label><input id="mnAt" type="datetime-local" value="${now}"></div></div>
+        <div><label class="mnl">Date and time</label><button type="button" class="mndt" id="mnAt"></button></div></div><div class="dtp" id="dtp" hidden></div>
       <label class="mnl">Note (driver, received by, any detail)</label><input id="mnNote" placeholder="e.g. Delivered by our van, Ramesh">
       <label class="mnl">POD (optional): photos or PDF</label><label class="mnup" id="mnUpL"><input id="mnPod" type="file" accept="image/*,application/pdf" multiple hidden><span id="mnUpT">📎 Upload POD (up to 6 files)</span></label><div class="mnfl" id="mnFl"></div>
       <div class="mng" id="mnHint" style="margin-top:8px"></div>
@@ -2054,13 +2113,14 @@ function sxManual(id, undo){
     $$('#mnHow button').forEach(b => b.onclick = () => { $$('#mnHow button').forEach(x => x.classList.toggle('on', x === b)); });
     const hint = () => { const q = Math.max(1, Math.min(tot, +$('#mnQty').value || tot)); $('#mnHint').textContent = q < tot ? `Less than all: it becomes Partial (${q} / ${tot}).` : `It becomes Done (manual) ${tot} / ${tot} and moves to the Done tab.`; };
     $('#mnQty').oninput = hint; hint();
+    dtpInit($('#mnAt'), $('#dtp'));
     $('#mnPod').onchange = () => { const fs = [...$('#mnPod').files].slice(0, 6); $('#mnFl').innerHTML = fs.map(f => `<span>${/pdf/i.test(f.type) ? '📄' : '🖼'} ${esc(f.name)} · ${Math.max(1, Math.round(f.size / 1024))} KB</span>`).join(''); $('#mnUpT').textContent = fs.length ? '📎 ' + fs.length + ' file' + (fs.length > 1 ? 's' : '') + ' chosen · change' : '📎 Upload POD (up to 6 files)'; };
   }
   $('#mnOk').onclick = async () => {
     const tok = pdTok(); if (!tok) { $('#mnErr').textContent = 'Sign in to BoxUp (Label Generator) first.'; return; }
     const btn = $('#mnOk'), t0 = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Saving…'; $('#mnErr').textContent = '';
     const body = undo ? { op:'manual', tok, id, undo:true } : { op:'manual', tok, id, how: ($('#mnHow .on') || {}).dataset ? $('#mnHow .on').dataset.v : 'In-House van', qty: +$('#mnQty').value || tot,
-      at: $('#mnAt').value ? new Date($('#mnAt').value).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true }) : '', note: $('#mnNote').value.trim() };
+      at: DTP.d.toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true }), note: $('#mnNote').value.trim() };
     if (!undo && $('#mnPod').files.length) { btn.textContent = '⏳ Uploading POD…'; try { body.pods = await Promise.all([...$('#mnPod').files].slice(0, 6).map(mnPodData)); } catch (e) { btn.disabled = false; btn.textContent = t0; $('#mnErr').textContent = '⚠ Could not read the POD file'; return; } }
     let r; try { r = await post(body); } catch (e) { r = { ok:false, error:'No answer from the BoxUp server' }; }
     btn.disabled = false; btn.textContent = t0;
@@ -2258,7 +2318,7 @@ function reqDraw(){
     const txt = r.st === 'created' ? `Shipment <b>${r.ship}</b> created · on the calendar` : r.st === 'cancel' ? 'Request cancelled' : `Job card ${r.st === 'ready' ? 'is ready' : 'has started'}. Please add the shipment details.`;
     return `<div class="rq ${gone ? 'gone' : ''}" id="rq-${r.id}"><div class="a"><b>${r.jc}</b><span class="rt"><span class="tag ${c}">${t}</span>${right}</span></div>
       <p>${txt}</p>
-      <small>${r.id} · To: <b>${esc(r.who) || 'Any sales person'}</b> · ${esc(r.at)}</small>
+      <small>${r.id} · To: <b>${esc(r.who) || 'Any sales person'}</b> · ${esc(r.at)}</small>${r.qty ? `<small style="display:block">📦 Qty ${esc(r.qt === 'Partial' ? r.rq + ' of ' + r.qty + ' ready (Partial)' : r.qty + ' (Full)')}${r.mailed ? ' · ' + (/^sent/.test(r.mailed) ? '✉ mailed' : '⚠ not mailed') : ''}</small>` : ''}
       ${ACTIVE(r) ? `<button class="go" data-id="${r.id}">Add shipment details →</button>` : ''}</div>`;
   }).join('') : '<p style="color:#6b7280;font-size:12px">Nothing here.</p>';
   $$('#rqList .go').forEach(b => b.onclick = () => openReq(b.dataset.id));
@@ -2286,7 +2346,11 @@ function askCancel(id){
     Object.assign(r, { st:'cancel', cxBy: by, cxAt: NOWS(), cxWhy: $('#cxWhy').value.trim() }); if (ACTIVE_REQ === id) ACTIVE_REQ = null; reqDraw(); toast(r.jc + ' request cancelled'); };
 }
 /* + new request */
-$('#rqAdd').onclick = () => { $('#rqPop').classList.toggle('on'); $('#rqErr').textContent = ''; $('#rqJc').value = ''; $('#rqWhoN').value = WHO(); $('#rqJc').focus(); };
+$('#rqAdd').onclick = () => { $('#rqPop').classList.toggle('on'); $('#rqErr').textContent = ''; $('#rqJc').value = ''; $('#rqQty').value = ''; $('#rqReady').value = ''; $('input[name=rqQt][value=full]').checked = true; $('#rqWhoN').value = WHO(); rqQtyUI(); $('#rqJc').focus(); };
+function rqQtyUI(){ const part = $('input[name=rqQt]:checked').value === 'partial', q = +$('#rqQty').value || 0, r = +$('#rqReady').value || 0;
+  $('#rqPart').hidden = !part; $('#rqLater').textContent = part && q ? `of ${q}${r && r < q ? ' · ' + (q - r) + ' later' : ''}` : '';
+  const w = $('#rqWhoN').value; $('#rqMail').innerHTML = `✉ A mail goes to <b>${esc(w || 'all sales people')}</b> when you click Add.`; }
+['#rqQty', '#rqReady'].forEach(k => $(k).oninput = rqQtyUI); $$('input[name=rqQt]').forEach(x => x.onchange = rqQtyUI); $('#rqWhoN').addEventListener('change', rqQtyUI);
 $('#rqNo').onclick = () => $('#rqPop').classList.remove('on');
 $('#rqJc').oninput = e => e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
 $('#rqOk').onclick = async () => {
@@ -2294,10 +2358,12 @@ $('#rqOk').onclick = async () => {
   if (!/^\d{4}$/.test(n)) return $('#rqErr').textContent = 'Enter the 4-digit Job Card number';
   if (REQ.some(r => r.jc === 'JC ' + n && ACTIVE(r))) return $('#rqErr').textContent = 'JC ' + n + ' already has an open request';
   $('#rqOk').disabled = true; $('#rqErr').textContent = 'Saving…';
-  const res = await post({ op:'reqAdd', jc:n, st:$('input[name=rqSt]:checked').value, who:$('#rqWhoN').value, by:'Logistics' }).catch(e => ({ ok:false, error:e.message }));
+  const qt = $('input[name=rqQt]:checked').value, q = +$('#rqQty').value || 0, rd = +$('#rqReady').value || 0;
+  if (qt === 'partial' && (!q || !rd || rd >= q)) { $('#rqOk').disabled = false; return $('#rqErr').textContent = q ? 'Partial: enter how many are ready now (less than ' + q + ')' : 'Enter the quantity'; }
+  const res = await post({ op:'reqAdd', jc:n, st:$('input[name=rqSt]:checked').value, who:$('#rqWhoN').value, qty:q, qtype:qt, ready:rd, by:'Logistics' }).catch(e => ({ ok:false, error:e.message }));
   $('#rqOk').disabled = false;
   if (!res.ok) return $('#rqErr').textContent = res.error;
-  REQ.unshift(mapReq(res.req)); $('#rqPop').classList.remove('on'); RQF = 'all'; reqDraw(); toast('Request added for JC ' + n);
+  REQ.unshift(mapReq(res.req)); $('#rqPop').classList.remove('on'); RQF = 'all'; reqDraw(); toast('Request added for JC ' + n + (res.mailed ? (/^sent/.test(res.mailed) ? ' · ✉ mail ' + res.mailed : ' · ⚠ ' + res.mailed) : ''));
 };
 /* request → create shipment */
 function openReq(id){
