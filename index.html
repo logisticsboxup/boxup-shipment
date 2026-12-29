@@ -130,6 +130,7 @@ table{width:100%;border-collapse:collapse}th{background:#f8f9fb;text-align:left;
 .mngo{border:0;border-radius:9px;padding:9px 14px;font-weight:800;font-size:13.5px;color:#fff;background:#7a4b00;cursor:pointer}.mngo:disabled{opacity:.6}
 .sxsec{display:flex;justify-content:space-between;align-items:center}.sxcp{min-width:34px;height:34px;border:1.5px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-size:16px;font-weight:700;cursor:pointer;padding:0 8px;line-height:1}.sxcp.ok{background:#e3f4e8;border-color:#1e7b3c;color:#1e7b3c;font-size:13px}.sxcp.bad{border-color:#b3261e;color:#b3261e;font-size:13px}
 .rqq{display:flex;gap:10px;align-items:center}.rqq input{width:90px}.rqpart{background:#fff7e3;border:1px dashed #d1a640;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:12.5px}.rqmail{font-size:12px;color:#1e7b3c;background:#e3f4e8;border-radius:8px;padding:6px 8px;margin-top:8px}
+.pdauto{background:#e3f4e8;border:1px solid #9fd3ae;color:#14532d;border-radius:9px;padding:9px 12px;margin:0 0 10px;font-size:13px}
 .sxm{position:fixed;inset:0;background:rgba(10,20,14,.55);z-index:9000;display:flex;align-items:center;justify-content:center}.sxm[hidden]{display:none}
 .sxbox{background:#fff;border-radius:16px;padding:18px 22px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
 .sxbox.wide{width:min(900px,96vw)}.sxx{position:absolute;right:14px;top:12px;border:0;background:#f1efe8;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
@@ -3046,9 +3047,20 @@ function pdDone(){ if (!PD.find) return Math.min(+PD.s.Dispatched || 0, (+PD.s.Q
   if (PD.lines.some(l => pdSR(l.courier))) pdSrBooked().forEach(r => own.add(r.id.toUpperCase()));
   return pdDoneRows().filter(r => !own.has(r.id.toUpperCase())).reduce((a, r) => a + (+r.qty || 0), 0); }
 function pdDoneRows(){ const L = {}; (PD.linked || []).forEach(x => { L[String(x.id).toUpperCase()] = x; });
-  const rows = (PD.find || []).filter(r => r.mine || L[r.id.toUpperCase()]).map(r => Object.assign({}, r, L[r.id.toUpperCase()] ? { qty: +L[r.id.toUpperCase()].qty || r.qty, linked: true } : {}));
+  const auto = new Set((PD.autoDone || []).map(r => r.id.toUpperCase()));
+  const rows = (PD.find || []).filter(r => r.mine || L[r.id.toUpperCase()] || auto.has(r.id.toUpperCase())).map(r => Object.assign({}, r, L[r.id.toUpperCase()] ? { qty: +L[r.id.toUpperCase()].qty || r.qty, linked: true } : {}));
   (PD.linked || []).forEach(x => { if (!rows.some(r => r.id.toUpperCase() === String(x.id).toUpperCase())) rows.push({ id: x.id, qty: +x.qty || 1, linked: true, name:'', courier:'', status:'' }); });
   return rows; }
+/* address file: people already in the Label Log for this estimate (same phone, or same name + pincode) are done; only the rest is planned */
+function pdAutoDone(){ if (!PD.find || !PD.lines.length) return; PD.autoDone = PD.autoDone || [];
+  const p10 = v => String(v || '').replace(/\D/g, '').slice(-10), nm = v => String(v || '').toLowerCase().replace(/[^a-z]/g, '');
+  const used = new Set(PD.autoDone.map(r => r.id.toUpperCase()).concat([].concat(...PD.lines.map(l => l.ids || [])).map(x => x.toUpperCase())));
+  const pool = PD.find.filter(r => !used.has(r.id.toUpperCase()) && !/^cancel/i.test(r.status || '') && (r.why === 'estimate' || r.mine));
+  const keep = []; let n = 0;
+  PD.lines.forEach(l => { if ((l.ids && l.ids.length) || l.logged || (l.awbs && Object.keys(l.awbs).length)) { keep.push(l); return; }
+    const ph = p10(l.phone), m = pool.find(r => !used.has(r.id.toUpperCase()) && ((ph.length === 10 && p10(r.phone) === ph) || (nm(l.name) && nm(r.name) === nm(l.name) && String(r.pin || '') === String(l.pin || ''))));
+    if (m) { used.add(m.id.toUpperCase()); PD.autoDone.push(Object.assign({}, m, { qty: Math.max(+m.qty || 1, +l.qty || 1), fileName: l.name })); n++; } else keep.push(l); });
+  if (n) { PD.lines = keep; PD.autoMsg = n + ' address' + (n > 1 ? 'es' : '') + ' from the file are already in the Label Log for this estimate, so they are counted as done and not planned again. Only the pending ones are below.'; } }
 function pdPreview(){ let seq = Math.max(PD.seq || 0, ...PD.lines.map(l => Math.max(0, ...(l.ids || []).map(x => +String(x).split('-').pop() || 0))));
   PD.lines.forEach(l => { if (l.ids && l.ids.length) { l.pv = null; return; } if (l.ownIds && l.ownIds.length) { l.ownIds = pdIdList(l.ownIds[0], pdIdN(l)); l.pv = l.ownIds; return; } l.pv = []; pdIdQtys(l).forEach(q => { seq++; l.pv.push(pdOid(q, seq)); }); }); }
 /* Order ID = estimate last 4 - qty in that order H/P - running number: 5015-18H-01 (Shiprocket: one per box, qty in that box) */
@@ -3064,7 +3076,7 @@ function pdBlank(q){ return pdEnsure({ qty: q, name:'', phone:'', addr:'', city:
 
 async function pdOpen(id){
   const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return;
-  Object.assign(PD, { s, q:'', sel:new Set(), msg:null, busy:'', file:null, fileErr:'', srLabel:{}, find:null, fq:'', fsel:{}, linked:[], pre:'', e4:'', typ:'H', seq:0, lastErr:'' });
+  Object.assign(PD, { autoDone:[], autoMsg:'', s, q:'', sel:new Set(), msg:null, busy:'', file:null, fileErr:'', srLabel:{}, find:null, fq:'', fsel:{}, linked:[], pre:'', e4:'', typ:'H', seq:0, lastErr:'' });
   let plan = {}; try { plan = JSON.parse(s.Plan || '{}'); } catch (e) {}
   PD.linked = plan.linked || [];
   if (plan.lines && plan.lines.length) { PD.lines = plan.lines; PD.mode = plan.mode || 'qty'; PD.srLabel = plan.srLabel || {}; }
@@ -3158,7 +3170,7 @@ function pdLineHTML(l, i){
     <div class="pdsub">${boxes}${det}</div></div>`;
 }
 function pdDraw(){
-  const s = PD.s; if (!s) return; PD.lines.forEach(pdEnsure); pdPreview();
+  const s = PD.s; if (!s) return; pdAutoDone(); PD.lines.forEach(pdEnsure); pdPreview();
   const saved = pdSaved(), tot = pdTotal(), req = pdReq(), lock = lock0, dq = pdDone();
   const anyBooked = PD.lines.some(lock0);
   let left;
@@ -3166,6 +3178,7 @@ function pdDraw(){
   if (PD.mode === 'list') {
     const q = PD.q.trim().toLowerCase(), rows = PD.lines.map((l, i) => [l, i]).filter(([l]) => !q || [l.name, l.city, l.pin, l.addr].join(' ').toLowerCase().includes(q));
     left = `${tabs}${PD.fileErr ? `<div class="pdmsg ${/loading/i.test(PD.fileErr) ? 'inf' : 'bad'}">${esc(PD.fileErr)}</div>` : ''}
+      ${PD.autoMsg ? `<div class="pdauto">✓ <b>${(PD.autoDone || []).reduce((a, r) => a + (+r.qty || 1), 0)} already done</b> · ${esc(PD.autoMsg)}</div>` : ''}
       <div class="pdbar"><b>Set for</b><button data-pdbulk="sel">☑ ${PD.sel.size} selected → <select id="pdSelC">${PD_COURIERS.map(c => `<option>${c}</option>`).join('')}</select></button><button data-pdbulk="blr">All Bengaluru → Porter</button><button data-pdbulk="out">All outstation → Shiprocket</button>
         <button data-pdbulk="box">Box for all → <select id="pdSelB">${PD_BX.map(b => `<option>${b[0]}</option>`).join('')}</select></button><input id="pdQ" placeholder="🔍 Search name, city, pincode" value="${esc(PD.q)}"></div>
       <div class="pdtw"><table class="pdt pdfix"><colgroup><col style="width:30px"><col style="width:28px"><col style="width:19%"><col><col style="width:66px"><col style="width:92px"><col style="width:118px"><col style="width:100px"><col style="width:60px"></colgroup><thead><tr><th class="c"><input type="checkbox" id="pdAll"></th><th>#</th><th>Name · Order ID</th><th>Address</th><th>Pincode</th><th>Zone</th><th>Courier</th><th>Box</th><th class="c">Qty</th></tr></thead><tbody>
