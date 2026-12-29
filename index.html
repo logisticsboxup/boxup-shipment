@@ -2090,6 +2090,37 @@ function dtpDraw(box, btn){
 function mnPodData(f){ return new Promise((ok, bad) => { const rd = new FileReader(); rd.onerror = bad;
   if (!/^image\//.test(f.type)) { rd.onload = () => ok({ data: String(rd.result).split(',')[1], mime: f.type || 'application/pdf', name: f.name }); rd.readAsDataURL(f); return; }
   rd.onload = () => { const im = new Image(); im.onerror = bad; im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok({ data: c.toDataURL('image/jpeg', .82).split(',')[1], mime: 'image/jpeg', name: f.name }); }; im.src = rd.result; }; rd.readAsDataURL(f); }); }
+/* ⧉ copy text for WhatsApp / mail: bold titles (*…*), icons, one value per line, address cleaned */
+function sxCopyText(s, which){
+  const one = v => String(v == null ? '' : v).replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
+  const head = (t, ids) => '*' + [t].concat(ids.filter(Boolean)).join(' · ') + '*';
+  const L = [], add = (ic, v) => { v = one(v); if (v) L.push(ic + ' ' + v); };
+  if (/ship to/i.test(which)) {
+    L.push(head('SHIP TO', [s.JC, s.Estimate]), '');
+    if (one(s.Receiver)) L.push('👤 *' + one(s.Receiver) + '*');
+    add('🏢', s.Company); add('📞', s.Phone); add('📞 Alt:', [s['Alt Name'], s['Alt Phone']].filter(Boolean).join(' · '));
+    let a = one(s.Address); const co = one(s.Company);
+    if (co && a.toLowerCase().startsWith(co.toLowerCase())) a = a.slice(co.length).replace(/^[\s,.-]+/, '');
+    const pin = one(s.Pincode), city = one(s.City), st = one(s.State);
+    a = a.replace(new RegExp('[,\\s-]*(' + [city, st, pin].filter(Boolean).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')([,\\s-]*(' + [city, st, pin, 'India'].filter(Boolean).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '))*[,\\s.-]*$', 'i'), '');
+    const tail = [city, st].filter(Boolean).join(', ') + (pin ? ' - ' + pin : '');
+    if (a || tail) { L.push('', '📍 *Address*'); if (a) L.push(a); if (tail) L.push(tail); }
+    if (one(s.Link)) L.push('', '🗺 Map: ' + one(s.Link));
+  } else if (/shipment/i.test(which)) {
+    L.push(head('SHIPMENT', [s.JC, s.Estimate, s['Shipment ID']]), '');
+    add('🚚 Courier:', s.Service); add('📅 Planned:', s['Delivery Date']);
+    add('📦', [s.Product, s.Qty].filter(Boolean).join(' × '));
+    if (s.Qty) add('🔢 Dispatched so far:', (+s.Dispatched || 0) + ' of ' + s.Qty);
+    add('🏷', [s.Type ? 'Type: ' + one(s.Type) : '', s.Sample ? 'Sample: ' + one(s.Sample) : '', s.Consignment ? 'Consignment: ' + one(s.Consignment) : ''].filter(Boolean).join(' · '));
+    add('👩 Sales:', s['Sales Person']);
+    if (sxMulti(s) && /^http/.test(s['Address File'] || '')) L.push('📄 Address file: ' + s['Address File']);
+    if (one(s.Note)) L.push('', '📝 Note: ' + one(s.Note));
+  } else {
+    L.push(head('SENDER', [s.JC, s.Estimate]), '');
+    add('🏢', s.Company); add('👤', s['Sender Name']); add('📞', s['Sender Phone']);
+  }
+  return L.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 /* ✓ Processed manually: a request sent without labels / gate (own van, hand delivery, client pickup). Nothing is booked. */
 function sxManual(id, undo){
   const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return;
@@ -2205,10 +2236,8 @@ function sxView(id){
   /* ⧉ copy: each section (Ship to, Shipment, Company & sender) as "label: value" lines */
   $$('#sxBox .sxsec').forEach(sec => { const kvb = sec.nextElementSibling; if (!kvb || !kvb.classList.contains('sxkv')) return;
     const b = document.createElement('button'); b.className = 'sxcp'; b.type = 'button'; b.title = 'Copy ' + sec.textContent; b.textContent = '⧉'; sec.appendChild(b);
-    b.onclick = async () => { const kids = [...kvb.children], L = [];
-      if (/shipment/i.test(sec.firstChild.textContent)) L.push([s.JC, s.Estimate, s['Shipment ID']].filter(Boolean).join(' · '));
-      for (let i = 0; i + 1 < kids.length; i += 2) L.push(kids[i].textContent.trim() + ': ' + kids[i + 1].textContent.trim());
-      const txt = L.join('\n'); let ok = false;
+    b.onclick = async () => { const txt0 = sxCopyText(s, sec.firstChild.textContent);
+      const txt = txt0; let ok = false;
       try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); }
       b.textContent = ok ? '✓ Copied' : '⚠ Not copied'; b.classList.add(ok ? 'ok' : 'bad'); setTimeout(() => { b.textContent = '⧉'; b.classList.remove('ok', 'bad'); }, 2000); }; });
 }
