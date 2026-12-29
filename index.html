@@ -3050,7 +3050,10 @@ function pdDoneRows(){ const L = {}; (PD.linked || []).forEach(x => { L[String(x
   (PD.linked || []).forEach(x => { if (!rows.some(r => r.id.toUpperCase() === String(x.id).toUpperCase())) rows.push({ id: x.id, qty: +x.qty || 1, linked: true, name:'', courier:'', status:'' }); });
   return rows; }
 function pdPreview(){ let seq = Math.max(PD.seq || 0, ...PD.lines.map(l => Math.max(0, ...(l.ids || []).map(x => +String(x).split('-').pop() || 0))));
-  PD.lines.forEach(l => { if (l.ids && l.ids.length) { l.pv = null; return; } if (l.ownIds && l.ownIds.length) { l.ownIds = pdIdList(l.ownIds[0], pdIdN(l)); l.pv = l.ownIds; return; } l.pv = []; for (let k = 0; k < pdIdN(l); k++) { seq++; l.pv.push((PD.pre || '') + String(seq).padStart(2, '0')); } }); }
+  PD.lines.forEach(l => { if (l.ids && l.ids.length) { l.pv = null; return; } if (l.ownIds && l.ownIds.length) { l.ownIds = pdIdList(l.ownIds[0], pdIdN(l)); l.pv = l.ownIds; return; } l.pv = []; pdIdQtys(l).forEach(q => { seq++; l.pv.push(pdOid(q, seq)); }); }); }
+/* Order ID = estimate last 4 - qty in that order H/P - running number: 5015-18H-01 (Shiprocket: one per box, qty in that box) */
+function pdOid(q, n){ q = Math.max(1, Math.round(+q || 1)); return (PD.e4 || '') + '-' + (q < 10 ? '0' + q : q) + (PD.typ || 'H') + '-' + String(n).padStart(2, '0'); }
+function pdIdQtys(l){ if (!pdSR(l.courier)) return [Math.max(1, +l.qty || 1)]; const out = []; (l.boxRows || []).forEach(b => { for (let k = 0; k < (+b.n || 0); k++) out.push(+b.q || 1); }); while (out.length < pdIdN(l)) out.push(1); return out.slice(0, pdIdN(l)); }
 /* a typed Order ID: one line = that ID; several boxes = the ID with the next numbers (ABC-07, ABC-08 …) or -01, -02 added */
 function pdIdList(first, n){ first = String(first || '').trim().toUpperCase(); if (n <= 1) return [first]; const m = first.match(/^(.*?)(\d+)$/), out = [];
   for (let k = 0; k < n; k++) out.push(m ? m[1] + String(+m[2] + k).padStart(m[2].length, '0') : first + '-' + String(k + 1).padStart(2, '0')); return out; }
@@ -3061,7 +3064,7 @@ function pdBlank(q){ return pdEnsure({ qty: q, name:'', phone:'', addr:'', city:
 
 async function pdOpen(id){
   const s = SHIPS.find(x => x['Shipment ID'] === id); if (!s) return;
-  Object.assign(PD, { s, q:'', sel:new Set(), msg:null, busy:'', file:null, fileErr:'', srLabel:{}, find:null, fq:'', fsel:{}, linked:[], pre:'', seq:0, lastErr:'' });
+  Object.assign(PD, { s, q:'', sel:new Set(), msg:null, busy:'', file:null, fileErr:'', srLabel:{}, find:null, fq:'', fsel:{}, linked:[], pre:'', e4:'', typ:'H', seq:0, lastErr:'' });
   let plan = {}; try { plan = JSON.parse(s.Plan || '{}'); } catch (e) {}
   PD.linked = plan.linked || [];
   if (plan.lines && plan.lines.length) { PD.lines = plan.lines; PD.mode = plan.mode || 'qty'; PD.srLabel = plan.srLabel || {}; }
@@ -3069,7 +3072,7 @@ async function pdOpen(id){
   else { PD.mode = 'qty'; PD.lines = []; }
   $('#pdModal').hidden = false; pdDraw();
   const [pk, fd] = await Promise.all([post({ op:'planPeek', id }).catch(() => null), post({ op:'planFind', id }).catch(() => null)]);
-  if (pk && pk.ok) { PD.pre = pk.pre; PD.seq = pk.seq; }
+  if (pk && pk.ok) { PD.e4 = pk.e4 || String(pk.pre || '').split('-')[0]; PD.typ = pk.typ || 'H'; PD.seq = pk.seq; }
   PD.find = fd && fd.ok ? fd.rows : []; if (fd && fd.ok && fd.linked) PD.linked = fd.linked;
   if (!PD.lines.length && PD.mode === 'qty') PD.lines = [sxMulti(s) ? pdBlank(pdReq()) : pdFromReq(s)];
   pdDraw();
@@ -3184,7 +3187,7 @@ function pdDraw(){
     ${noPin ? `<div class="pdw" style="background:#fde8e6;color:#b42318">⚠ ${noPin} line${noPin > 1 ? 's have' : ' has'} no 6-digit pincode.</div>` : ''}
     ${badBox ? `<div class="pdw" style="background:#fde8e6;color:#b42318">⚠ ${badBox} line${badBox > 1 ? 's' : ''}: pcs in the boxes do not match the qty.</div>` : ''}
     <button class="pdgo" id="pdSave" ${PD.busy ? 'disabled' : ''}>💾 ${saved ? 'Save changes' : 'Save plan → give Order IDs'}</button>
-    <div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">Order IDs are made automatically (${esc(PD.pre || '…')}01, 02 …). Saving puts Porter / local / direct lines in the Label Log (Ready for Dispatch). Shiprocket lines go in when booked.</div></div>`;
+    <div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">Order IDs are made automatically: ${esc(PD.e4 || "…")}-[qty]${esc(PD.typ || "H")}-[no.], for example ${esc(pdOid(18, (PD.seq || 0) + 1))} for 18 pcs. Saving puts Porter / local / direct lines in the Label Log (Ready for Dispatch). Shiprocket lines go in when booked.</div></div>`;
   const act = saved ? pdActHTML() : `<div class="pdact"><h4 class="pdh4">② Book + print labels</h4><div class="g2" style="color:#777">Save the plan first.</div></div>`;
   const srNeed = PD.lines.filter(l => pdSR(l.courier)).reduce((a, l) => a + (+l.qty || 0), 0), ready = Math.min(+s.Qty || 1, dq + PD.lines.reduce((a, l) => a + (l.logged ? (+l.qty || 0) : 0), 0) + Math.min(srNeed, pdSrBooked().reduce((a, r) => a + (+r.qty || 1), 0)));
   $('#pdBox').innerHTML = `<div class="pdhd"><b>📋 Plan dispatch · ${esc(s['Shipment ID'])}</b><span class="g">${esc(s.JC || '')} · ${esc(s.Estimate || '')} · ${esc(s.Company || '')} · ${esc(s.Product || 'Hamper')} · ${esc(s.Qty || 1)} qty${dq ? ' · ' + dq + ' already done, planning the other ' + req : ''}${PD.file ? ' · ' + PD.file.rows.length + ' addresses in file' : ''}</span><button class="x" id="pdX">✕</button></div>
@@ -3202,14 +3205,14 @@ function pdActHTML(){
   if (srI.length) jobs.splice(0, 0, { kind:'sr', lines: srI });
   return `<div class="pdact"><h4 class="pdh4">② Book + print labels (right here)</h4>${jobs.map(j => {
     if (j.kind === 'sr') { const need = j.lines.reduce((a, i) => a + pdBxN(PD.lines[i]), 0), bk = pdSrBooked(), left = Math.max(0, need - bk.length);
-      return `<div class="pdjob sr"><div><h5>🚀 Shiprocket · ${need} box${need > 1 ? 'es' : ''} · ${j.lines.length} address${j.lines.length > 1 ? 'es' : ''}</h5><div class="g">Book on the Shiprocket page (you choose the courier there), then come back: ⟳ Check bookings, then 🖨 Print.</div>
+      return `<div class="pdjob sr"><div><h5>🚀 Shiprocket · ${need} box${need > 1 ? 'es' : ''} · ${j.lines.length} address${j.lines.length > 1 ? 'es' : ''}</h5><div class="g">Book on the Shiprocket page (you choose the courier there), then come back: ⟳ Check bookings, then ⬇ Download the labels PDF.</div>
         <div style="margin-top:5px">${bk.length ? `<span class="ok">✓ ${bk.length} booked</span> ${bk.map(r => `<span class="awb" title="${esc(r.id + ' · ' + (r.name || ''))}">${esc(r.courier || '')} ${esc(r.awb)}</span>`).join('')}` : '<span class="g">Not booked yet</span>'}${left ? ` · <b>${left} left</b>` : ' · <span class="ok">all booked</span>'}</div></div>
-        <div>${left ? `<a class="pdgo sr" style="text-decoration:none" href="${esc(sxLink(PD.s, 'sr'))}" target="_blank" rel="noopener">🚀 Open Shiprocket booking page →</a>` : ''}<button class="pdgo gh" data-pdsrchk="1" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'srchk' ? '⏳ Checking…' : '⟳ Check bookings'}</button>${bk.length ? `<button class="pdgo sr" data-pdprint="sr" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-sr' ? '⏳ Making labels…' : `🖨 Print ${bk.length} label${bk.length > 1 ? 's' : ''} (BoxUp)`}</button>` : ''}
+        <div>${left ? `<a class="pdgo sr" style="text-decoration:none" href="${esc(sxLink(PD.s, 'sr'))}" target="_blank" rel="noopener">🚀 Open Shiprocket booking page →</a>` : ''}<button class="pdgo gh" data-pdsrchk="1" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'srchk' ? '⏳ Checking…' : '⟳ Check bookings'}</button>${bk.length ? `<button class="pdgo sr" data-pdprint="sr" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-sr' ? '⏳ Making labels…' : `⬇ Download ${bk.length} label${bk.length > 1 ? 's' : ''} PDF (BoxUp)`}</button>` : ''}
         ${left && bk.length ? `<div class="g" style="font-size:11px;margin-top:4px">On the Shiprocket page leave out the ${bk.length} already booked.</div>` : ''}</div></div>`; }
     const ls = j.lines.map(i => PD.lines[i]), bx = ls.reduce((a, l) => a + pdBxN(l), 0), qy = ls.reduce((a, l) => a + (+l.qty || 0), 0), lg = ls.filter(l => l.logged).length, one = ls.length === 1 ? ls[0] : null, key = 'c:' + j.c;
     return `<div class="pdjob ${j.kind}"><div><h5>${one ? 'Line ' + (j.lines[0] + 1) + ' · ' : ''}${/porter/i.test(j.c) ? '🛵' : '📦'} ${esc(j.c)} · ${qy} qty · ${bx} box${bx > 1 ? 'es' : ''}${one ? '' : ' · ' + ls.length + ' addresses'}</h5><div class="g">${one ? esc(one.name || s.Company || '') + ' · ' + esc(one.city || '') + ' ' + esc(one.pin || '') + ' · Order ID ' + esc((one.ids || [])[0] || '') + ' · ' + esc(one.boxRows.map(r => r.n + ' × ' + r.t).join(', ')) : esc(ls.map(l => (l.ids || [])[0]).filter(Boolean).slice(0, 3).join(', ')) + (ls.length > 3 ? ' …' : '')}</div>
       <div style="margin-top:5px">${lg === ls.length ? '<span class="ok">✓ In the Label Log (Ready for Dispatch)</span>' : `<span class="g">${lg} of ${ls.length} in the Label Log: click Save changes</span>`}${/porter|in-house|store/i.test(j.c) ? '' : ' · <span class="g">AWB: add in Assign Courier</span>'}</div></div>
-      <div><button class="pdgo ${j.kind === 'po' ? 'po' : ''}" data-pdprint="${esc(key)}" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-' + key ? '⏳ Making labels…' : `🖨 Print ${bx} label${bx > 1 ? 's' : ''} (10×15)`}</button></div></div>`; }).join('')}</div>`;
+      <div><button class="pdgo ${j.kind === 'po' ? 'po' : ''}" data-pdprint="${esc(key)}" ${PD.busy ? 'disabled' : ''}>${PD.busy === 'print-' + key ? '⏳ Making labels…' : `⬇ Download ${bx} label${bx > 1 ? "s" : ""} PDF (10×15)`}</button></div></div>`; }).join('')}</div>`;
 }
 function pdWire(){
   const L = PD.lines, re = () => pdDraw(), unid = l => { if (!lock0(l)) l.ids = []; };
@@ -3348,9 +3351,8 @@ async function pdPrint(which){
     if (!entries.length) throw new Error('Nothing to print');
     const pdf = await w.buildLabelsPdf(entries, (n, t) => { const b = [...document.querySelectorAll('[data-pdprint]')].find(x => x.dataset.pdprint === which); if (b) b.textContent = `⏳ Making labels ${n} / ${t}…`; });
     const fn = name.replace(/[^a-zA-Z0-9 \-]/g, '').trim() + '.pdf';
-    try { pdf.autoPrint(); const url = pdf.output('bloburl'), pf = document.createElement('iframe'); pf.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0'; pf.src = url; document.body.appendChild(pf); pf.onload = () => { try { pf.contentWindow.focus(); pf.contentWindow.print(); } catch (e) { pdf.save(fn); } setTimeout(() => pf.remove(), 60000); }; }
-    catch (e) { pdf.save(fn); }
-    PD.msg = { ok:true, t: `${entries.length} label${entries.length > 1 ? 's' : ''} ready · print window opened (if it did not, <a href="#" id="pdDl">download the PDF</a>).` }; PD._pdf = { pdf, fn };
+    pdf.save(fn);   // PDF download only: open it and print by hand
+    PD.msg = { ok:true, t: `${entries.length} label${entries.length > 1 ? 's' : ''} saved as PDF (${esc(fn)}) · open it from Downloads and print. <a href="#" id="pdDl">Download again</a>` }; PD._pdf = { pdf, fn };
   } catch (e) { PD.msg = { ok:false, t: esc(e.message || 'Could not make labels') }; }
   PD.busy = ''; pdDraw(); const dl = $('#pdDl'); if (dl) dl.onclick = ev => { ev.preventDefault(); PD._pdf.pdf.save(PD._pdf.fn); };
 }
