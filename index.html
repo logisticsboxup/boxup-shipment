@@ -1433,6 +1433,7 @@ select.pdc{border:1.5px solid #cdd8cf;border-radius:8px;padding:5px 7px;font-wei
 .pdpill{background:#fff6ea;color:#8a4f00;font-weight:900;border-radius:14px;padding:3px 10px}
 .pdmsg{padding:10px;border-radius:9px;margin:6px 0;font-size:12.5px}.pdmsg.ok{background:#dff0e3;color:#1f6b35}.pdmsg.bad{background:#fde8e6;color:#b42318}.pdmsg.inf{background:#eef2ee}
 
+.vno{font-family:Consolas,monospace;font-weight:700;background:#fff8d6;border:1px solid #e9d68a;border-radius:5px;padding:1px 6px}.vwait{color:#b26b00;font-weight:700}
 </style></head><body><div class="loadbar" id="loadBar"></div>
 
 <div class="hdr">
@@ -1992,6 +1993,19 @@ function salesLists(){
 
 /* ---------- Shipment section: requests from Sales · single → Label Generator, multiple → Shiprocket page ---------- */
 const SX = { tab:'pending', q:'' };
+/* Porter / in-house vehicle details that Security enters in the Gate app, one row per order */
+function porterHTML(list){
+  const v = (list || []).filter(o => !o.cx && /porter|in.?house|store/i.test(o.courier || ''));
+  if (!v.length) return '';
+  const ph = x => String(x || '').replace(/\D/g, '').slice(-10);
+  const line = o => [o.id, o.veh ? 'Vehicle ' + o.veh : '', o.drv || o.dph ? 'Driver ' + [o.drv, ph(o.dph)].filter(Boolean).join(' ') : '', o.por ? 'Porter ID …' + o.por : '', o.eta || ''].filter(Boolean).join(' · ');
+  const rows = v.map(o => (o.veh || o.drv || o.dph || o.por)
+    ? `<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.name)}<br><span class="g">${esc(o.city)}</span></td><td>${esc(o.boxes)}</td><td><span class="vno">${esc(o.veh || '—')}</span></td><td>${esc(o.drv || '—')}</td><td>${ph(o.dph) ? `<a href="tel:${ph(o.dph)}">${ph(o.dph).replace(/(\d{5})(\d{5})/, '$1 $2')}</a>` : '—'}</td><td>${o.por ? '…' + esc(o.por) : '—'}</td><td>${esc(o.gateAt || '—')}${o.eta && !o.delivered ? `<br><span class="g">${esc(o.eta)}</span>` : ''}</td><td><button class="sxbtn vcp" data-vcp="${esc(line(o))}">⧉</button></td></tr>`
+    : `<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.name)}<br><span class="g">${esc(o.city)}</span></td><td>${esc(o.boxes)}</td><td colspan="5" class="vwait">⏳ ${o.gate ? 'Gate-scanned, vehicle details not entered' : 'Not gate-scanned yet · details come when Security scans it'}</td><td></td></tr>`).join('');
+  return `<h4 class="pdh4" style="margin-top:14px">🚚 Porter / vehicle details <span class="g" style="font-weight:400">filled by Security at the gate</span></h4>
+    <div style="overflow-x:auto"><table class="sxct"><tr><th>Order ID</th><th>Deliver to</th><th>Boxes</th><th>Vehicle no.</th><th>Driver</th><th>Driver phone</th><th>Porter ID</th><th>Gate out · arrival</th><th></th></tr>${rows}</table></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vcp]'); if (!b) return; const t = b.dataset.vcp; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = '✓'; }, () => prompt('Copy this:', t)); });
 const SX_LG = 'https://logisticsboxup.github.io/boxup-labels/', SX_SR = 'https://logisticsboxup.github.io/boxup-labels/logistics/shiprocket/';
 const sxDay = v => { const m = String(v || '').match(/^(\d{1,2})\s([A-Za-z]{3})\s(\d{4})/); const d = m ? new Date(m[1] + ' ' + m[2] + ' ' + m[3]) : null; return d && !isNaN(d) ? d : null; };
 const sxOpen = s => !/^(dispatched|delivered|cancel)/i.test(s.Status || '');
@@ -2197,7 +2211,7 @@ async function sxCheck(id, btn){
   $('#sxBox').innerHTML = `<button class="sxx" id="sxX">✕</button><h3>⟳ Status &amp; check · ${esc(id)} · ${esc(s.JC || '')} · ${esc(s.Estimate || '')}</h3>
     <div class="g">Every order starting ${esc(keys)} (last 4 digits of the Estimate no.) · Label Log · ${esc(c.fileNote || '')} · just now</div>
     <div class="sxcg">${tops}</div>
-    <div style="overflow-x:auto"><table class="sxct"><tr><th>Order ID</th><th>Name</th><th>Labels</th><th>Company</th><th>Est · JC</th><th>Courier · AWB</th><th>Pincode</th><th>Status</th><th style="text-align:center">Qty</th></tr>${rows}</table></div>
+    <div style="overflow-x:auto"><table class="sxct"><tr><th>Order ID</th><th>Name</th><th>Labels</th><th>Company</th><th>Est · JC</th><th>Courier · AWB</th><th>Pincode</th><th>Status</th><th style="text-align:center">Qty</th></tr>${rows}</table></div>${porterHTML(c.orders)}
     <div class="sxcf"><span><b>${c.booked} of ${c.total} qty booked</b>${c.issues ? ` · <b class="sxw">${c.issues} thing${c.issues === 1 ? '' : 's'} to check</b>: ${esc(tl)}` : ' · <b>all details match ✓</b>'}</span>
     ${next && sxOpen(s) && n !== (+s.Dispatched || 0) ? `<button class="sxgo" id="sxApply">Update progress → ${next}</button>` : `<span class="g">Progress is up to date (${esc(s.Status)} ${esc(s.Dispatched || 0)} / ${c.total})</span>`}</div>`;
   $('#sxModal').hidden = false; $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
@@ -3173,6 +3187,7 @@ function pdDraw(){
   const s = PD.s; if (!s) return; pdAutoDone(); PD.lines.forEach(pdEnsure); pdPreview();
   const saved = pdSaved(), tot = pdTotal(), req = pdReq(), lock = lock0, dq = pdDone();
   const anyBooked = PD.lines.some(lock0);
+  const lgOnly = !saved && PD.lines.length > 0 && PD.lines.every(l => pdCls(l.courier) === 'ot');   // only direct couriers (Shree Anjani, DTDC…): labels come from the Label Generator
   let left;
   const tabs = `<div class="pdtabs"><button data-pdmode="list" class="${PD.mode === 'list' ? 'on' : ''}" ${anyBooked ? 'disabled' : ''}>📍 One address per person (address file)</button><button data-pdmode="qty" class="${PD.mode === 'qty' ? 'on' : ''}" ${anyBooked ? 'disabled' : ''}>📦 By quantity: bulk to a few points</button></div>`;
   if (PD.mode === 'list') {
@@ -3199,9 +3214,9 @@ function pdDraw(){
     ${noName ? `<div class="pdw">⚠ ${noName} line${noName > 1 ? 's have' : ' has'} no name: the label uses the company name "${esc(s.Company || 'The Manager')}".</div>` : ''}
     ${noPin ? `<div class="pdw" style="background:#fde8e6;color:#b42318">⚠ ${noPin} line${noPin > 1 ? 's have' : ' has'} no 6-digit pincode.</div>` : ''}
     ${badBox ? `<div class="pdw" style="background:#fde8e6;color:#b42318">⚠ ${badBox} line${badBox > 1 ? 's' : ''}: pcs in the boxes do not match the qty.</div>` : ''}
-    <button class="pdgo" id="pdSave" ${PD.busy ? 'disabled' : ''}>💾 ${saved ? 'Save changes' : 'Save plan → give Order IDs'}</button>
+    ${lgOnly ? `<button class="pdgo" id="pdLG">🏷 Go to Shipping Label Generator →</button><div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">${esc([...new Set(PD.lines.map(l => l.courier))].join(', '))} labels are made in the Label Generator: it opens with ${esc(s['Shipment ID'])} filled in, and the Order ID is given there.</div>` : `<button class="pdgo" id="pdSave" ${PD.busy ? 'disabled' : ''}>💾 ${saved ? 'Save changes' : 'Save plan → give Order IDs'}</button>`}
     <div class="g2" style="font-size:11.5px;color:#777;margin-top:6px">Order IDs are made automatically: ${esc(PD.e4 || "…")}-[qty]${esc(PD.typ || "H")}-[no.], for example ${esc(pdOid(18, (PD.seq || 0) + 1))} for 18 pcs. Saving puts Porter / local / direct lines in the Label Log (Ready for Dispatch). Shiprocket lines go in when booked.</div></div>`;
-  const act = saved ? pdActHTML() : `<div class="pdact"><h4 class="pdh4">② Book + print labels</h4><div class="g2" style="color:#777">Save the plan first.</div></div>`;
+  const act = saved ? pdActHTML() : `<div class="pdact"><h4 class="pdh4">② Book + print labels</h4><div class="g2" style="color:#777">${lgOnly ? 'Press <b>Go to Shipping Label Generator</b>: the labels are printed there.' : 'Save the plan first.'}</div></div>`;
   const srNeed = PD.lines.filter(l => pdSR(l.courier)).reduce((a, l) => a + (+l.qty || 0), 0), ready = Math.min(+s.Qty || 1, dq + PD.lines.reduce((a, l) => a + (l.logged ? (+l.qty || 0) : 0), 0) + Math.min(srNeed, pdSrBooked().reduce((a, r) => a + (+r.qty || 1), 0)));
   $('#pdBox').innerHTML = `<div class="pdhd"><b>📋 Plan dispatch · ${esc(s['Shipment ID'])}</b><span class="g">${esc(s.JC || '')} · ${esc(s.Estimate || '')} · ${esc(s.Company || '')} · ${esc(s.Product || 'Hamper')} · ${esc(s.Qty || 1)} qty${dq ? ' · ' + dq + ' already done, planning the other ' + req : ''}${PD.file ? ' · ' + PD.file.rows.length + ' addresses in file' : ''}</span><button class="x" id="pdX">✕</button></div>
     <div class="pdbd"><div class="pdst"><div class="${dq ? 'ok' : ''}">⓪ Already done ${dq}</div><div class="${saved ? 'ok' : 'on'}">① Plan ${saved ? '✓' : ''} ${tot} / ${req}</div><div class="${saved ? (ready >= (+s.Qty || 1) ? 'ok' : 'on') : ''}">② Book + print labels</div><div class="${ready >= (+s.Qty || 1) ? 'on' : ''}">③ Gate scan · Done</div></div>
@@ -3270,7 +3285,8 @@ function pdWire(){
   $$('#pdBox [data-pdidok]').forEach(a => a.onclick = e => { e.preventDefault(); idOk(+a.dataset.pdidok); });
   $$('#pdBox [data-pdid]').forEach(x => x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); idOk(+x.dataset.pdid); } if (e.key === 'Escape') { L[+x.dataset.pdid].editId = false; re(); } });
   $$('#pdBox [data-pdidauto]').forEach(a => a.onclick = e => { e.preventDefault(); const l = L[+a.dataset.pdidauto]; delete l.ownIds; l.editId = false; re(); });
-  $('#pdSave').onclick = pdSave;
+  if ($('#pdSave')) $('#pdSave').onclick = pdSave;
+  if ($('#pdLG')) $('#pdLG').onclick = () => window.open(SX_LG + '?fill=' + encodeURIComponent(PD.s['Shipment ID']), '_blank');
   $$('#pdBox [data-pdbook]').forEach(b => b.onclick = pdBook);
   $$('#pdBox [data-pdprint]').forEach(b => b.onclick = () => pdPrint(b.dataset.pdprint));
   $$('#pdBox [data-pdsrchk]').forEach(b => b.onclick = async () => { PD.busy = 'srchk'; pdDraw(); const r = await post({ op:'planFind', id: PD.s['Shipment ID'] }).catch(() => null); if (r && r.ok) PD.find = r.rows; PD.busy = ''; PD.msg = { ok: true, t: pdSrBooked().length + ' booked on Shiprocket for this request.' }; pdDraw(); });
