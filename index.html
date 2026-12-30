@@ -2196,14 +2196,14 @@ async function sxCheck(id, btn){
   const has = (o, re) => iss(o).filter(x => re.test(x));
   const cell = (o, re, okTxt) => { const h = has(o, re); return o.cx ? '' : h.length ? `<span class="sxw">⚠ ${esc(h.join(', '))}</span>` : `<span class="sxok">${okTxt || '✓'}</span>`; };
   const pill = o => o.cx ? '<span class="sxst sx-pe">Cancelled</span>' : o.delivered ? '<span class="sxst sx-dn">Delivered</span>' : o.gate ? '<span class="sxst sx-dn">Gate scanned</span>' : o.booked ? '<span class="sxst sx-dn">Booked</span>' : '<span class="sxst sx-pl">Not booked</span>';
-  const rows = c.orders.length ? c.orders.map(o => `<tr class="${o.cx ? 'cx' : ''}"><td><b>${esc(o.id)}</b>${has(o, /Duplicate/).length ? '<br><span class="sxw">⚠ duplicate</span>' : ''}</td>
+  const rows = c.orders.length ? c.orders.map(o => `<tr class="${o.cx ? 'cx' : ''}"><td class="c" style="text-align:center"><input type="checkbox" class="sxpick" data-id="${esc(o.id)}" data-qty="${(+o.qty) || 0}" ${o.cx ? 'disabled' : ((o.gate || o.delivered) ? 'checked' : '')}></td><td><b>${esc(o.id)}</b>${has(o, /Duplicate/).length ? '<br><span class="sxw">⚠ duplicate</span>' : ''}</td>
       <td>${esc(o.name)}<br><span class="g">${esc(o.city)}</span></td>
       <td>${o.cx ? '' : o.printed ? `<span class="sxok">${o.boxes}/${o.boxes} ✓</span>` : `<span class="sxw">${o.labelSrc === 'Shiprocket' ? 'Shiprocket label' : '⚠ not printed'}</span>`}</td>
       <td>${cell(o, /^Company/)}</td><td>${cell(o, /^(Estimate|JC)/, '✓ ✓')}</td>
       <td>${esc(o.courier || '—')}<br><span class="g">${esc(o.awb || '')}</span>${has(o, /≠|No AWB/).length ? `<br><span class="sxw">⚠ ${esc(has(o, /≠|No AWB/).join(', '))}</span>` : ''}</td>
       <td>${o.cx ? '' : o.pinOk === false ? `<span class="sxw">⚠ ${esc(o.pin)} vs file ${esc(o.filePin)}</span>` : o.pinOk ? `<span class="sxok">${esc(o.pin)} ✓</span>` : has(o, /Name not/).length ? '<span class="sxw">⚠ name not in file</span>' : `<span class="g">${esc(o.pin)}</span>`}</td>
       <td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td><td style="text-align:center;font-size:15px"><b>${esc(o.qty)}</b></td></tr>`).join('')
-    : `<tr><td colspan="9" class="g">No orders found starting ${esc(keys)} in the Label Log yet.</td></tr>`;
+    : `<tr><td colspan="10" class="g">No orders found starting ${esc(keys)} in the Label Log yet.</td></tr>`;
   const live = c.orders.filter(o => !o.cx), tally = {};
   live.forEach(o => iss(o).forEach(x => { const k = /^Label/.test(x) ? (/Shiprocket/.test(x) ? 'Shiprocket label only' : 'label not printed') : /^Company/.test(x) ? 'company' : /^Estimate/.test(x) ? 'estimate' : /^JC/.test(x) ? 'JC' : /Pincode|Name not/.test(x) ? 'pincode / name' : /≠/.test(x) ? 'courier differs' : /No AWB/.test(x) ? 'no AWB' : /Duplicate/.test(x) ? 'duplicate ID' : x; tally[k] = (tally[k] || 0) + 1; }));
   const tl = Object.keys(tally).map(k => tally[k] + ' ' + k).join(', ');
@@ -2211,14 +2211,20 @@ async function sxCheck(id, btn){
   $('#sxBox').innerHTML = `<button class="sxx" id="sxX">✕</button><h3>⟳ Status &amp; check · ${esc(id)} · ${esc(s.JC || '')} · ${esc(s.Estimate || '')}</h3>
     <div class="g">Every order starting ${esc(keys)} (last 4 digits of the Estimate no.) · Label Log · ${esc(c.fileNote || '')} · just now</div>
     <div class="sxcg">${tops}</div>
-    <div style="overflow-x:auto"><table class="sxct"><tr><th>Order ID</th><th>Name</th><th>Labels</th><th>Company</th><th>Est · JC</th><th>Courier · AWB</th><th>Pincode</th><th>Status</th><th style="text-align:center">Qty</th></tr>${rows}</table></div>${porterHTML(c.orders)}
+    <div style="overflow-x:auto"><table class="sxct"><tr><th class="c" style="text-align:center;width:72px">Dispatch?</th><th>Order ID</th><th>Name</th><th>Labels</th><th>Company</th><th>Est · JC</th><th>Courier · AWB</th><th>Pincode</th><th>Status</th><th style="text-align:center">Qty</th></tr>${rows}</table></div>${porterHTML(c.orders)}
     <div class="sxcf"><span><b>${c.booked} of ${c.total} qty booked</b>${c.issues ? ` · <b class="sxw">${c.issues} thing${c.issues === 1 ? '' : 's'} to check</b>: ${esc(tl)}` : ' · <b>all details match ✓</b>'}</span>
-    ${next && sxOpen(s) && n !== (+s.Dispatched || 0) ? `<button class="sxgo" id="sxApply">Update progress → ${next}</button>` : `<span class="g">Progress is up to date (${esc(s.Status)} ${esc(s.Dispatched || 0)} / ${c.total})</span>`}</div>`;
+    ${sxOpen(s) ? `<span id="sxSel" style="background:#eaf5ec;border:1px solid #cfe8d4;border-radius:8px;padding:6px 12px;font-weight:700;color:#1f6b35;font-size:12.5px"></span> <button class="sxgo" id="sxApply"></button>` : `<span class="g">This request is ${esc(s.Status)} (${esc(s.Dispatched || 0)} / ${c.total})</span>`}</div>`;
   $('#sxModal').hidden = false; $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
-  const ap = $('#sxApply'); if (ap) ap.onclick = async () => {
+  const picks = () => [...document.querySelectorAll('#sxBox .sxpick')];
+  const selData = () => { let q = 0, ids = []; picks().forEach(cb => { if (cb.checked) { q += (+cb.dataset.qty) || 0; ids.push(cb.dataset.id); } }); return { q: Math.min(c.total, q), ids: ids }; };
+  const sel = $('#sxSel'), ap = $('#sxApply');
+  function sxRecalc(){ const d2 = selData(); const st = d2.q >= c.total ? 'Done' : d2.q > 0 ? 'Partial' : 'None'; if (sel) sel.textContent = 'Selected to dispatch: ' + d2.q + ' / ' + c.total; if (ap) { ap.textContent = 'Update → ' + st + ' ' + d2.q + ' / ' + c.total; ap.disabled = (d2.q === (+s.Dispatched || 0)); } }
+  if (ap) { picks().forEach(cb => cb.onchange = sxRecalc); sxRecalc(); }
+  if (ap) ap.onclick = async () => {
+    const d2 = selData();
     ap.disabled = true; ap.textContent = 'Updating…';
-    let r; try { r = await post({ op: 'checkApply', id }); } catch (e) { r = { ok: false, error: 'Could not reach the server' }; }
-    if (!r.ok) { ap.disabled = false; ap.textContent = 'Update progress → ' + next; return toast('⚠ ' + (r.error || 'Update failed')); }
+    let r; try { r = await post({ op: 'checkApply', id, qty: d2.q, ids: d2.ids }); } catch (e) { r = { ok: false, error: 'Could not reach the server' }; }
+    if (!r.ok) { ap.disabled = false; sxRecalc(); return toast('⚠ ' + (r.error || 'Update failed')); }
     Object.assign(s, { Status: r.status, Dispatched: String(r.dispatched) });
     toast('✓ ' + id + ' → ' + (r.status === 'Dispatched' ? 'Done' : r.status) + ' ' + r.dispatched + ' / ' + r.total);
     $('#sxModal').hidden = true; sxDraw();
