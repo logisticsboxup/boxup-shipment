@@ -2202,7 +2202,7 @@ async function sxCheck(id, btn){
       <td>${cell(o, /^Company/)}</td><td>${cell(o, /^(Estimate|JC)/, '✓ ✓')}</td>
       <td>${esc(o.courier || '—')}<br><span class="g">${esc(o.awb || '')}</span>${has(o, /≠|No AWB/).length ? `<br><span class="sxw">⚠ ${esc(has(o, /≠|No AWB/).join(', '))}</span>` : ''}</td>
       <td>${o.cx ? '' : o.pinOk === false ? `<span class="sxw">⚠ ${esc(o.pin)} vs file ${esc(o.filePin)}</span>` : o.pinOk ? `<span class="sxok">${esc(o.pin)} ✓</span>` : has(o, /Name not/).length ? '<span class="sxw">⚠ name not in file</span>' : `<span class="g">${esc(o.pin)}</span>`}</td>
-      <td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td><td style="text-align:center;font-size:15px"><b>${esc(o.qty)}</b></td></tr>`).join('')
+      <td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td><td style="text-align:center">${o.cx ? `<b>${esc(o.qty)}</b>` : `<input type="number" class="sxq" data-id="${esc(o.id)}" value="${(+o.qty) || 0}" min="0" max="${(+o.qty) || 0}" style="width:54px;text-align:center">`}</td></tr>`).join('')
     : `<tr><td colspan="10" class="g">No orders found starting ${esc(keys)} in the Label Log yet.</td></tr>`;
   const live = c.orders.filter(o => !o.cx), tally = {};
   live.forEach(o => iss(o).forEach(x => { const k = /^Label/.test(x) ? (/Shiprocket/.test(x) ? 'Shiprocket label only' : 'label not printed') : /^Company/.test(x) ? 'company' : /^Estimate/.test(x) ? 'estimate' : /^JC/.test(x) ? 'JC' : /Pincode|Name not/.test(x) ? 'pincode / name' : /≠/.test(x) ? 'courier differs' : /No AWB/.test(x) ? 'no AWB' : /Duplicate/.test(x) ? 'duplicate ID' : x; tally[k] = (tally[k] || 0) + 1; }));
@@ -2216,10 +2216,10 @@ async function sxCheck(id, btn){
     ${sxOpen(s) ? `<span id="sxSel" style="background:#eaf5ec;border:1px solid #cfe8d4;border-radius:8px;padding:6px 12px;font-weight:700;color:#1f6b35;font-size:12.5px"></span> <button class="sxgo" id="sxApply"></button>` : `<span class="g">This request is ${esc(s.Status)} (${esc(s.Dispatched || 0)} / ${c.total})</span>`}</div>`;
   $('#sxModal').hidden = false; $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
   const picks = () => [...document.querySelectorAll('#sxBox .sxpick')];
-  const selData = () => { let q = 0, ids = []; picks().forEach(cb => { if (cb.checked) { q += (+cb.dataset.qty) || 0; ids.push(cb.dataset.id); } }); return { q: Math.min(c.total, q), ids: ids }; };
+  const selData = () => { let q = 0, ids = []; picks().forEach(cb => { if (cb.checked) { const inp = document.querySelector('#sxBox .sxq[data-id="' + cb.dataset.id + '"]'); const mx = inp ? (+inp.max || 0) : ((+cb.dataset.qty) || 0); let v = inp ? (+inp.value || 0) : mx; v = Math.max(0, Math.min(mx || v, v)); q += v; ids.push(cb.dataset.id); } }); return { q: Math.min(c.total, q), ids: ids }; };
   const sel = $('#sxSel'), ap = $('#sxApply');
   function sxRecalc(){ const d2 = selData(); const st = d2.q >= c.total ? 'Done' : d2.q > 0 ? 'Partial' : 'None'; if (sel) sel.textContent = 'Selected to dispatch: ' + d2.q + ' / ' + c.total; if (ap) { ap.textContent = 'Update → ' + st + ' ' + d2.q + ' / ' + c.total; ap.disabled = (d2.q === (+s.Dispatched || 0)); } }
-  if (ap) { picks().forEach(cb => cb.onchange = sxRecalc); sxRecalc(); }
+  if (ap) { picks().forEach(cb => cb.onchange = sxRecalc); [...document.querySelectorAll('#sxBox .sxq')].forEach(inp => { inp.oninput = () => { const mx = +inp.max || 0; if (mx && (+inp.value || 0) > mx) inp.value = mx; sxRecalc(); }; }); sxRecalc(); }
   if (ap) ap.onclick = async () => {
     const d2 = selData();
     ap.disabled = true; ap.textContent = 'Updating…';
