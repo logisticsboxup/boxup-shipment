@@ -2240,7 +2240,7 @@ async function sxCheck(id, btn, keep){
       <td>${cell(o, /^Company/)}</td><td>${cell(o, /^(Estimate|JC)/, '✓ ✓')}${!o.cx && has(o, /^(Estimate|JC)/).length ? `<br><button type="button" class="ejadd" data-ej="${esc(o.id)}">＋ Add</button>` : ''}</td>
       <td>${esc(o.courier || '—')}<br><span class="g">${esc(o.awb || '')}</span>${has(o, /≠|No AWB/).length ? `<br><span class="sxw">⚠ ${esc(has(o, /≠|No AWB/).join(', '))}</span>` : ''}</td>
       <td>${o.cx ? '' : o.pinOk === false ? `<span class="sxw">⚠ ${esc(o.pin)} vs file ${esc(o.filePin)}</span>` : o.pinOk ? `<span class="sxok">${esc(o.pin)} ✓</span>` : has(o, /Name not/).length ? '<span class="sxw">⚠ name not in file</span>' : `<span class="g">${esc(o.pin)}</span>`}</td>
-      <td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td><td style="text-align:center">${o.cx ? `<b>${esc(o.qty)}</b>` : `<input type="number" class="sxq" data-id="${esc(o.id)}" value="${(+o.qty) || 0}" min="0" max="${(+o.qty) || 0}" style="width:54px;text-align:center">`}</td></tr>`).join('')
+      <td>${pill(o)}${o.problem ? ' <span class="sxst sx-pe">' + esc(o.problem) + '</span>' : ''}${o.cs ? `<br><span class="g">${esc(o.cs)}</span>` : ''}</td><td style="text-align:center">${o.cx ? `<b>${esc(o.qty)}</b>` : `<input type="number" class="sxq" data-id="${esc(o.id)}" value="${(+o.qty) || 0}" data-was="${(+o.qty) || 0}" min="0" max="${c.total}" title="Click to change the qty" style="width:64px;text-align:center">`}</td></tr>`).join('')
     : `<tr><td colspan="10" class="g">No orders found starting ${esc(keys)} in the Label Log yet.</td></tr>`;
   const live = c.orders.filter(o => !o.cx), tally = {};
   live.forEach(o => iss(o).forEach(x => { const k = /^Label/.test(x) ? (/Shiprocket/.test(x) ? 'Shiprocket label only' : 'label not printed') : /^Company/.test(x) ? 'company' : /^Estimate/.test(x) ? 'estimate' : /^JC/.test(x) ? 'JC' : /Pincode|Name not/.test(x) ? 'pincode / name' : /≠/.test(x) ? 'courier differs' : /No AWB/.test(x) ? 'no AWB' : /Duplicate/.test(x) ? 'duplicate ID' : x; tally[k] = (tally[k] || 0) + 1; }));
@@ -2255,7 +2255,7 @@ ${can && !c.local && (noJ || noE) ? `<span class="sxneed">${noJ ? '<label>JC num
     ${can ? `<span class="sxgr"><b id="sxSel"></b><button class="sxgo" id="sxApply"></button></span>` : `<span class="g">This request is ${esc(s.Status)} (${esc(s.Dispatched || 0)} / ${c.total})</span>`}</div>`;
   $('#sxModal').hidden = false; $('#sxX').onclick = () => { $('#sxModal').hidden = true; };
   const picks = () => [...document.querySelectorAll('#sxBox .sxpick')];
-  const selData = () => { let q = 0, ids = []; picks().forEach(cb => { if (cb.checked) { const inp = document.querySelector('#sxBox .sxq[data-id="' + cb.dataset.id + '"]'); const mx = inp ? (+inp.max || 0) : ((+cb.dataset.qty) || 0); let v = inp ? (+inp.value || 0) : mx; v = Math.max(0, Math.min(mx || v, v)); q += v; ids.push(cb.dataset.id); } }); return { q: Math.min(c.total, q), ids: ids }; };
+  const selData = () => { let q = 0, ids = []; const qtys = {}; [...document.querySelectorAll('#sxBox .sxq')].forEach(i => { if (i.value !== '' && +i.value !== +i.dataset.was) qtys[i.dataset.id] = +i.value; }); picks().forEach(cb => { if (cb.checked) { const inp = document.querySelector('#sxBox .sxq[data-id="' + cb.dataset.id + '"]'); const mx = inp ? (+inp.max || 0) : ((+cb.dataset.qty) || 0); let v = inp ? (+inp.value || 0) : mx; v = Math.max(0, Math.min(mx || v, v)); q += v; ids.push(cb.dataset.id); } }); return { q: Math.min(c.total, q), ids: ids, qtys: qtys }; };
   const sel = $('#sxSel'), ap = $('#sxApply');
   const all = $('#sxAll'), live2 = () => picks().filter(cb => !cb.disabled);
   function sxRecalc(){ const on = live2().filter(cb => cb.checked).length; if (all) { all.checked = on > 0 && on === live2().length; all.indeterminate = on > 0 && on < live2().length; all.disabled = !live2().length; } const d2 = selData(); const num = q => { const i = $(q); return !i || /\d{3,}/.test(i.value); }; if (sel) sel.textContent = 'Selected ' + d2.q + ' / ' + c.total; if (ap) { ap.textContent = c.local ? 'Update' : 'Update & send mail'; ap.disabled = !d2.q || !num('#sxJc') || !num('#sxEst') || (!sxOpen(s) && d2.q < (+s.Dispatched || 0)); } }
@@ -2265,12 +2265,12 @@ ${can && !c.local && (noJ || noE) ? `<span class="sxneed">${noJ ? '<label>JC num
   $('#ejOpen').onclick = () => ejAsk(s, c, null, live2().filter(cb => cb.checked).map(cb => cb.dataset.id), again);
   $$('#sxBox [data-ej]').forEach(b => b.onclick = () => ejAsk(s, c, b.dataset.ej, [], again));
   if (!ap) { picks().forEach(cb => cb.onchange = sxRecalc); sxRecalc(); }
-  if (ap) { picks().forEach(cb => cb.onchange = sxRecalc); [...document.querySelectorAll('#sxBox .sxq')].forEach(inp => { inp.oninput = () => { const mx = +inp.max || 0; if (mx && (+inp.value || 0) > mx) inp.value = mx; sxRecalc(); }; }); sxRecalc(); }
+  if (ap) { picks().forEach(cb => cb.onchange = sxRecalc); [...document.querySelectorAll('#sxBox .sxq')].forEach(inp => { inp.onfocus = () => inp.select(); inp.oninput = () => { const mx = +inp.max || 0; if (mx && (+inp.value || 0) > mx) inp.value = mx; const cb = picks().find(x => x.dataset.id === inp.dataset.id); if (cb && !cb.disabled && inp.value !== '') cb.checked = +inp.value > 0; sxRecalc(); }; }); sxRecalc(); }
   ['#sxJc', '#sxEst'].forEach(q => { if ($(q)) $(q).oninput = sxRecalc; });
   if (ap) ap.onclick = async () => {
     const d2 = selData();
     ap.disabled = true; ap.textContent = 'Updating…';
-    let r; try { r = await post({ op: 'checkApply', id, qty: d2.q, ids: d2.ids, jc: $('#sxJc') ? $('#sxJc').value : '', est: $('#sxEst') ? $('#sxEst').value : '' }); } catch (e) { r = { ok: false, error: 'Could not reach the server' }; }
+    let r; try { r = await post({ op: 'checkApply', id, qty: d2.q, ids: d2.ids, qtys: d2.qtys, jc: $('#sxJc') ? $('#sxJc').value : '', est: $('#sxEst') ? $('#sxEst').value : '' }); } catch (e) { r = { ok: false, error: 'Could not reach the server' }; }
     if (!r.ok) { ap.disabled = false; sxRecalc(); return toast('⚠ ' + (r.error || 'Update failed')); }
     Object.assign(s, { Status: r.status, Dispatched: String(r.dispatched), 'Order IDs': d2.ids.join(', ') }, r.jc ? { JC: r.jc } : {}, r.est ? { Estimate: r.est } : {});
     toast((/^(fail|none)$/.test(r.mail) ? '⚠ ' : '✓ ') + (r.status === 'Dispatched' ? 'Done' : r.status) + ' ' + r.dispatched + ' / ' + r.total + (r.note ? ' · ' + r.note : ''));
